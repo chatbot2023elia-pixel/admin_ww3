@@ -1,0 +1,3747 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل مدیریت — شبیه‌ساز جنگ جهانی سوم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05080a;
+    --panel:#0b1210;
+    --panel-border:#1c2e22;
+    --amber:#ffb000;
+    --amber-dim:#6b4d00;
+    --red:#ff3b30;
+    --red-dim:#5c1410;
+    --green:#7fe08a;
+    --green-dim:#2e5c33;
+    --text:#d9ddd2;
+    --text-dim:#5d6b5f;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Vazirmatn', sans-serif;
+    min-height:100vh;
+  }
+  input, textarea, select, button{ font-family:inherit; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  .wrap{ max-width:1100px; margin:0 auto; padding:30px 20px 60px; }
+  h1{ font-size:20px; margin:0 0 4px; color:#f3f2ea; }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; color:var(--amber); margin-bottom:6px; }
+  .sub{ color:var(--text-dim); font-size:13px; margin-bottom:24px; }
+
+  .box{
+    background:linear-gradient(180deg, rgba(15,22,17,0.7), rgba(8,12,10,0.85));
+    border:1px solid var(--panel-border);
+    border-radius:3px;
+    padding:22px;
+    margin-bottom:18px;
+  }
+  .box h3{ margin:0 0 14px; font-size:15px; color:#f3f2ea; }
+
+  label{ display:block; font-size:12px; color:var(--text-dim); margin-bottom:6px; }
+  input[type=text], input[type=number], input[type=password], textarea, select{
+    width:100%;
+    background:#0d1512;
+    border:1px solid var(--panel-border);
+    color:var(--text);
+    padding:10px 12px;
+    border-radius:2px;
+    font-size:13px;
+    outline:none;
+  }
+  input:focus, textarea:focus, select:focus{ border-color:var(--amber); }
+  textarea{ resize:vertical; min-height:90px; }
+  .field{ margin-bottom:14px; }
+
+  button{
+    cursor:pointer;
+    border-radius:2px;
+    border:1px solid var(--amber-dim);
+    background:transparent;
+    color:var(--amber);
+    padding:10px 18px;
+    font-size:13px;
+    transition: background .15s;
+  }
+  button:hover{ background:rgba(255,176,0,0.1); }
+  button:disabled{ opacity:.5; cursor:not-allowed; }
+  button.primary{ background:var(--amber); color:#141a10; font-weight:700; border-color:var(--amber); }
+  button.primary:hover{ background:#ffc23d; }
+  button.danger{ border-color:var(--red-dim); color:var(--red); }
+  button.danger:hover{ background:rgba(255,59,48,0.1); }
+  button.small{ padding:5px 12px; font-size:11px; }
+
+  .msg{ margin-top:10px; font-size:13px; min-height:18px; }
+
+  .tabs{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+  .tab{
+    padding:8px 16px;
+    border:1px solid var(--panel-border);
+    border-radius:20px;
+    font-size:12.5px;
+    color:var(--text-dim);
+    cursor:pointer;
+  }
+  .tab.active{ color:var(--amber); border-color:var(--amber-dim); background:rgba(255,176,0,0.08); }
+
+  .panel-tab{ display:none; }
+  .panel-tab.active{ display:block; }
+
+  table{ width:100%; border-collapse:collapse; font-size:13px; }
+  th, td{ text-align:right; padding:9px 8px; border-bottom:1px solid rgba(28,46,34,0.6); }
+  th{ color:var(--text-dim); font-weight:500; font-size:11px; }
+  .empty-note{ color:var(--text-dim); font-family:'JetBrains Mono',monospace; font-size:12px; padding:10px 0; }
+
+  .badge{ display:inline-block; padding:2px 9px; border-radius:10px; font-size:11px; font-family:'JetBrains Mono',monospace; border:1px solid; }
+  .badge.pending{ color:var(--amber); border-color:var(--amber-dim); background:rgba(255,176,0,0.06); }
+  .badge.in_progress{ color:#5b9dff; border-color:#1f3f7a; background:rgba(91,157,255,0.08); }
+  .badge.approved, .badge.accepted, .badge.completed{ color:var(--green); border-color:var(--green-dim); background:rgba(127,224,138,0.06); }
+  .badge.rejected{ color:var(--red); border-color:var(--red-dim); background:rgba(255,59,48,0.06); }
+
+  .req-card{ border-bottom:1px solid rgba(28,46,34,0.6); padding:14px 0; }
+  .req-card:last-child{ border-bottom:none; }
+  .req-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .req-country{ font-weight:700; color:#f3f2ea; }
+  .req-time{ margin-right:auto; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-dim); }
+  .req-summary{ font-size:12.5px; color:var(--text-dim); line-height:1.8; margin-bottom:8px; white-space: pre-wrap; }
+  .req-actions{ display:flex; gap:8px; }
+
+  .event-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 0;
+    border-bottom:1px solid rgba(28,46,34,0.5);
+    font-size:12.5px;
+  }
+  .event-row:last-child{ border-bottom:none; }
+  .event-icon{ font-size:15px; flex-shrink:0; }
+  .event-text{ flex:1; color:var(--text); line-height:1.7; }
+  .event-time{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--text-dim); white-space:nowrap; }
+
+  .code-generated{
+    font-family:'JetBrains Mono',monospace;
+    font-size:16px;
+    letter-spacing:2px;
+    color:var(--amber);
+    font-weight:700;
+  }
+
+  .country-card{ border:1px solid var(--panel-border); border-radius:2px; padding:16px; margin-bottom:12px; }
+  .country-card-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .country-card-head .flag{ font-size:22px; }
+  .country-card-head .name{ font-weight:700; color:#f3f2ea; font-size:14px; }
+  .country-card-head .code{ margin-right:auto; font-family:'JetBrains Mono',monospace; color:var(--amber); font-size:13px; letter-spacing:1px; }
+  .country-mini-stats{ display:flex; gap:16px; flex-wrap:wrap; margin-top:10px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-dim); }
+  .country-detail{ display:none; margin-top:16px; border-top:1px solid var(--panel-border); padding-top:16px; }
+  .country-detail.open{ display:block; }
+
+  .grid2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+
+  .asset-group-title{ font-size:13px; font-weight:700; color:#f3f2ea; margin:16px 0 8px; }
+
+  /* ---- Forces View ---- */
+  .force-card{
+    border:1px solid var(--panel-border);
+    border-radius:6px;
+    margin-bottom:10px;
+    overflow:hidden;
+    background:rgba(255,255,255,0.015);
+  }
+  .force-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 16px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .force-card-head:hover{ background:rgba(255,255,255,0.03); }
+  .force-card-title{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:700;
+    color:#f3f2ea;
+    font-size:14px;
+  }
+  .force-card-flag{ font-size:20px; }
+  .force-card-total{
+    font-size:12px;
+    color:var(--text-dim);
+    font-family:'JetBrains Mono', monospace;
+  }
+  .force-card-chevron{
+    font-size:12px;
+    color:var(--text-dim);
+    transition: transform 0.15s;
+  }
+  .force-card.open .force-card-chevron{ transform: rotate(90deg); }
+  .force-card-body{
+    display:none;
+    padding:4px 16px 16px;
+    border-top:1px solid var(--panel-border);
+  }
+  .force-card.open .force-card-body{ display:block; }
+
+  .force-cat-title{
+    font-size:12px;
+    font-weight:700;
+    color:var(--amber);
+    margin:14px 0 8px;
+    padding-bottom:4px;
+    border-bottom:1px solid var(--panel-border);
+  }
+  .force-cat-title:first-child{ margin-top:14px; }
+  .force-unit-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap:6px 14px;
+  }
+  .force-unit-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:8px;
+    font-size:12.5px;
+    padding:4px 0;
+  }
+  .force-unit-name{ color:var(--text-dim); }
+  .force-unit-qty{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    color:#f3f2ea;
+    white-space:nowrap;
+  }
+  .force-unit-qty .garrison-part{
+    color:var(--amber);
+    font-weight:400;
+    font-size:11px;
+  }
+  .force-empty-note{
+    color:var(--text-dim);
+    font-size:12px;
+    padding:14px 0;
+    text-align:center;
+  }
+  .asset-row{ display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid rgba(28,46,34,0.4); font-size:12.5px; }
+  .asset-row .aname{ flex:1; }
+  .asset-row input{ width:90px; }
+
+  .city-row{ display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid rgba(28,46,34,0.4); font-size:12.5px; flex-wrap:wrap; }
+  .city-row .cname{ flex:1; min-width:120px; }
+  .city-row select{ width:auto; min-width:160px; }
+
+  .hidden{ display:none !important; }
+
+  /* ---- کارت‌های درخواست (نمایش واضح و خوانا) ---- */
+  .req-card.rc{
+    --rc-color: var(--amber-dim);
+    background:linear-gradient(135deg, rgba(255,255,255,0.025), rgba(255,255,255,0) 60%);
+    border:1px solid var(--panel-border);
+    border-right:3px solid var(--rc-color);
+    border-radius:4px;
+    padding:14px 16px;
+    margin-bottom:12px;
+  }
+  .req-card.rc:last-child{ border-bottom:1px solid var(--panel-border); }
+  .rc.st-pending, .rc.st-awaiting_admin{ --rc-color:var(--amber); }
+  .rc.st-in_progress{ --rc-color:#5b9dff; }
+  .rc.st-completed, .rc.st-approved, .rc.st-accepted{ --rc-color:var(--green); }
+  .rc.st-rejected, .rc.st-destroyed{ --rc-color:var(--red); }
+  .rc.st-diverted{ --rc-color:#b98cff; }
+
+  .rc-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; padding-bottom:10px; border-bottom:1px dashed rgba(28,46,34,0.9); }
+  .rc-actor{ font-weight:700; color:#f3f2ea; font-size:14.5px; }
+  .rc-type{
+    font-size:12px; padding:2px 11px; border-radius:12px;
+    color:var(--rc-color); border:1px solid var(--rc-color);
+    background:rgba(255,255,255,0.03);
+  }
+  .rc-arrow{ color:var(--text-dim); font-size:13px; }
+  .rc-time{ margin-right:auto; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-dim); }
+
+  .rc-row{ display:flex; gap:12px; align-items:flex-start; margin:9px 0; }
+  .rc-label{ flex:0 0 96px; font-size:11.5px; color:var(--text-dim); padding-top:3px; }
+  .rc-value{ flex:1; min-width:0; font-size:13px; color:var(--text); line-height:1.9; }
+  .rc-value b{ color:#f3f2ea; }
+  .rc-muted{ color:var(--text-dim); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:3px 11px; border-radius:12px; font-size:12.5px;
+    color:var(--text); background:#060a08; border:1px solid var(--panel-border);
+  }
+  .chip b{ color:var(--amber); font-family:'JetBrains Mono',monospace; font-weight:700; }
+  .chip-sub{ font-size:10.5px; color:var(--text-dim); }
+  .chip-city{ color:#8fd3ff; border-color:#1f3f7a; background:rgba(91,157,255,0.07); }
+  .chip-money{ border-color:var(--amber-dim); background:rgba(255,176,0,0.06); }
+  .chip-ok{ color:var(--green); border-color:var(--green-dim); background:rgba(127,224,138,0.06); }
+  .chip-ok b{ color:var(--green); }
+  .chip-bad{ color:var(--red); border-color:var(--red-dim); background:rgba(255,59,48,0.07); }
+  .chip-bad b{ color:var(--red); }
+  .chip-loss{ color:#ff9a90; border-color:var(--red-dim); background:rgba(255,59,48,0.06); }
+  .chip-loss b{ color:var(--red); }
+
+  .rc-note{
+    margin:10px 0; padding:9px 13px; border-radius:3px;
+    border-right:3px solid var(--amber); background:rgba(255,176,0,0.06);
+    font-size:13px; line-height:2; color:#f0e6c0; white-space:pre-wrap; word-break:break-word;
+  }
+  .rc-note.role{ border-right-color:#5b9dff; background:rgba(91,157,255,0.07); color:#d3e4ff; }
+  .rc-note.plain{ border-right-color:var(--text-dim); background:rgba(255,255,255,0.03); color:var(--text-dim); }
+  .rc-note-title{ display:block; font-size:11px; font-weight:700; opacity:0.75; margin-bottom:2px; }
+
+  .rc-losses{ margin:10px 0; padding:8px 12px; border:1px dashed var(--red-dim); border-radius:3px; }
+  .rc-rel{ font-size:12.5px; padding:2px 0; }
+  .rc-actions{ margin-top:12px; }
+
+  .badge.awaiting_admin{ color:var(--amber); border-color:var(--amber-dim); background:rgba(255,176,0,0.06); }
+  .badge.diverted{ color:#b98cff; border-color:#4a3480; background:rgba(185,140,255,0.08); }
+  .badge.destroyed{ color:var(--red); border-color:var(--red-dim); background:rgba(255,59,48,0.06); }
+
+  @media (max-width:640px){
+    .rc-row{ flex-direction:column; gap:2px; }
+    .rc-label{ flex:none; }
+  }
+
+  /* ---- جایزه بیانیه ---- */
+  .rw-list{ display:flex; flex-direction:column; gap:6px; margin:6px 0 16px; }
+  .rw-item{
+    display:flex; align-items:center; gap:12px; cursor:pointer;
+    padding:9px 13px; border:1px solid var(--panel-border); border-radius:4px;
+    background:#060a08; transition:border-color .15s, background .15s;
+  }
+  .rw-item:hover{ border-color:var(--amber-dim); }
+  .rw-item.on{ border-color:var(--green-dim); background:rgba(127,224,138,0.07); }
+  .rw-item.solo{ border-style:dashed; }
+  .rw-item.solo.disabled{ opacity:0.4; cursor:not-allowed; }
+  .rw-num{
+    flex:0 0 28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700;
+    border:1px solid var(--panel-border); color:var(--text-dim);
+  }
+  .rw-item.on .rw-num{ background:var(--green); color:#04120a; border-color:var(--green); }
+  .rw-body{ flex:1; min-width:0; }
+  .rw-title{ font-size:13.5px; color:#f3f2ea; font-weight:600; }
+  .rw-desc{ font-size:11.5px; color:var(--text-dim); margin-top:2px; line-height:1.7; }
+  .rw-amt{ font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--amber); white-space:nowrap; }
+  .rw-item.on .rw-amt{ color:var(--green); }
+  .rw-check{ width:18px; height:18px; accent-color:var(--green); cursor:inherit; flex:0 0 auto; }
+  .rw-summary{
+    margin:0 0 14px; padding:12px 16px; border:1px solid var(--panel-border); border-radius:4px;
+    background:rgba(255,255,255,0.02); font-size:13px; line-height:2;
+  }
+  .rw-summary .rw-total{ font-family:'JetBrains Mono',monospace; font-size:18px; color:var(--green); font-weight:700; }
+
+  /* ---- روز بعد و بازار بیت‌کوین ---- */
+  .nd-top{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:12px; }
+  .nd-stat{ flex:1; min-width:150px; border:1px solid var(--panel-border); border-radius:4px; padding:10px 14px; background:#060a08; }
+  .nd-stat span{ display:block; font-size:11px; color:var(--text-dim); margin-bottom:4px; }
+  .nd-stat b{ font-family:'JetBrains Mono',monospace; font-size:18px; color:var(--amber); }
+  .nd-hint{ color:var(--text-dim); font-size:12.5px; line-height:2; margin:0; }
+
+  .ev-cat{ margin:16px 0 6px; font-size:13px; font-weight:700; color:#f3f2ea; padding-bottom:6px; border-bottom:1px dashed var(--panel-border); }
+  .ev-row{
+    display:grid; grid-template-columns: 1fr auto auto 76px; gap:12px; align-items:center;
+    padding:8px 12px; margin:5px 0; border:1px solid var(--panel-border); border-radius:4px; background:#060a08;
+    transition:border-color .15s, background .15s;
+  }
+  .ev-row.on{ border-color:var(--amber-dim); background:rgba(255,176,0,0.06); }
+  .ev-row.off{ opacity:0.4; }
+  .ev-label{ font-size:13.5px; color:#f3f2ea; }
+  .ev-hint{ font-size:11.5px; color:var(--text-dim); margin-top:2px; line-height:1.7; }
+  .ev-impact{ font-family:'JetBrains Mono',monospace; font-size:12.5px; font-weight:700; padding:2px 10px; border-radius:12px; border:1px solid var(--panel-border); direction:ltr; }
+  .ev-impact.neg{ color:var(--red); border-color:var(--red-dim); background:rgba(255,59,48,0.07); }
+  .ev-impact.pos{ color:var(--green); border-color:var(--green-dim); background:rgba(127,224,138,0.07); }
+  .ev-impact.zero{ color:var(--text-dim); }
+  .ev-counter{ display:flex; align-items:center; gap:8px; direction:ltr; }
+  .ev-btn{
+    width:28px; height:28px; padding:0; border-radius:50%; background:#0b1210; border:1px solid var(--panel-border);
+    color:var(--text); font-size:16px; line-height:1; cursor:pointer;
+  }
+  .ev-btn:hover:not(:disabled){ border-color:var(--amber); color:var(--amber); }
+  .ev-btn:disabled{ opacity:0.3; cursor:not-allowed; }
+  .ev-n{ min-width:20px; text-align:center; font-family:'JetBrains Mono',monospace; font-weight:700; }
+  .ev-eff{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--amber); direction:ltr; text-align:left; }
+  @media (max-width:720px){ .ev-row{ grid-template-columns: 1fr auto; } .ev-eff{ grid-column:1 / -1; text-align:right; } }
+
+  .nd-sum{ border:1px solid var(--panel-border); border-radius:4px; padding:12px 16px; margin-bottom:14px; background:rgba(255,255,255,0.02); font-size:13px; line-height:2.1; }
+  .nd-sum .row{ display:flex; justify-content:space-between; gap:12px; }
+  .nd-sum .row b{ font-family:'JetBrains Mono',monospace; direction:ltr; }
+  .nd-sum .tot{ border-top:1px dashed var(--panel-border); margin-top:6px; padding-top:6px; }
+  .nd-neg{ color:var(--red); } .nd-pos{ color:var(--green); }
+  .nd-result{ margin-top:14px; border:1px solid var(--green-dim); border-radius:4px; padding:14px 18px; background:rgba(127,224,138,0.05); line-height:2.1; font-size:13px; }
+  .nd-result b{ font-family:'JetBrains Mono',monospace; direction:ltr; display:inline-block; }
+  table.nd-hist{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  table.nd-hist th, table.nd-hist td{ padding:7px 10px; border-bottom:1px solid var(--panel-border); text-align:right; vertical-align:top; }
+  table.nd-hist th{ color:var(--text-dim); font-weight:400; font-size:11.5px; }
+  table.nd-hist td.num{ font-family:'JetBrains Mono',monospace; direction:ltr; text-align:left; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="eyebrow">GLOBAL COMMAND NETWORK // ADMIN</div>
+  <h1>پنل مدیریت شبیه‌ساز جنگ جهانی سوم</h1>
+  <div class="sub">این پنل فقط برای مدیر بازی است.</div>
+
+  <!-- ============ SETUP (فقط بار اول) ============ -->
+  <div id="setupScreen" class="box hidden">
+    <h3>راه‌اندازی اولیه بازی</h3>
+    <p style="color:var(--text-dim); font-size:13px; line-height:1.9;">
+      به‌نظر می‌رسد این اولین باری است که پنل مدیریت را باز می‌کنید. یک کد مدیریت برای خودتان انتخاب کنید و روی دکمه زیر بزنید
+      تا هم آن کد ذخیره شود و هم ۱۰ کشور بازی به‌همراه کد دسترسی اختصاصی هرکدام ساخته شود.
+    </p>
+    <div class="field">
+      <label for="setupAdminCode">کد مدیریت دلخواه شما</label>
+      <input type="text" id="setupAdminCode" class="mono" placeholder="مثال: ADMIN2026" autocomplete="off">
+    </div>
+    <button class="primary" id="setupBtn">راه‌اندازی بازی</button>
+    <div class="msg" id="setupMsg"></div>
+
+    <div id="generatedCodesBox" class="hidden" style="margin-top:20px;">
+      <h3>کدهای دسترسی کشورها (همین حالا برای بازیکن‌ها کپی و ارسال کنید)</h3>
+      <table>
+        <thead><tr><th>کشور</th><th>کد دسترسی</th></tr></thead>
+        <tbody id="generatedCodesBody"></tbody>
+      </table>
+      <button class="primary" id="goToLoginBtn" style="margin-top:14px;">ورود به پنل مدیریت</button>
+    </div>
+  </div>
+
+  <!-- ============ LOGIN ============ -->
+  <div id="loginScreen" class="box hidden">
+    <h3>ورود مدیر بازی</h3>
+    <div class="field">
+      <label for="adminCodeInput">کد مدیریت</label>
+      <input type="password" id="adminCodeInput" class="mono" placeholder="کد مدیریت را وارد کنید" autocomplete="off">
+    </div>
+    <button class="primary" id="adminLoginBtn">ورود</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <!-- ============ PANEL ============ -->
+  <div id="panelScreen" class="hidden">
+    <div class="box" style="display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+      <div>
+        <div style="font-size:11px; color:var(--text-dim); margin-bottom:4px;">روز جاری بازی (برای همه بازیکنان یکسان است)</div>
+        <div class="mono" id="currentDayDisplay" style="font-size:24px; color:var(--amber); font-weight:700;">روز ۱</div>
+      </div>
+      <div style="margin-right:auto; display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+        <button class="small" id="gotoNextDayTab">🌅 بخش «روز بعد» ←</button>
+      </div>
+    </div>
+    <p style="color:var(--text-dim); font-size:12px; margin:-8px 0 18px;">
+      رفتن به روز بعد و ثبت قیمت جدید بیت‌کوین از تب «🌅 روز بعد» انجام می‌شود.
+    </p>
+
+    <div class="box" style="border-color:var(--red-dim);">
+      <h3 style="color:var(--red);">⚠️ ناحیه خطر — پایان سیزن</h3>
+      <p style="color:var(--text-dim); font-size:12.5px; line-height:1.9; margin:0 0 14px;">
+        این دکمه تمام اطلاعات بازی — همه‌ی کشورها و کدهای دسترسی‌شان، عملیات‌ها، تجارت‌ها، اتفاقات در جریان،
+        روز بازی و حتی کد مدیریت خودتان — را برای همیشه پاک می‌کند. بعد از پاک‌سازی، صفحه دوباره بارگذاری می‌شود و باید
+        از ابتدا (ساخت کد مدیریت جدید و ساخت کشورهای جدید) شروع کنید. این کار غیرقابل بازگشت است.
+      </p>
+      <button class="danger" id="endSeasonBtn">🗑️ پایان سیزن (پاک‌سازی کامل)</button>
+      <div class="msg" id="endSeasonMsg"></div>
+    </div>
+
+    <div class="tabs" id="tabsNav">
+      <div class="tab" data-tab="nextday">🌅 روز بعد</div>
+      <div class="tab active" data-tab="recent">🕒 اتفاقات اخیر</div>
+      <div class="tab" data-tab="operations">⚔️ عملیات</div>
+      <div class="tab" data-tab="trades">🛢️ تجارت</div>
+      <div class="tab" data-tab="garrisons">🤝 نیروهای محافظ</div>
+      <div class="tab" data-tab="transfers">🔁 انتقالات</div>
+      <div class="tab" data-tab="cyberwar">🖥️ جنگ سایبری</div>
+      <div class="tab" data-tab="intel">🎯 اطلاعات شناسایی</div>
+      <div class="tab" data-tab="reward">📜 جایزه بیانیه</div>
+      <div class="tab" data-tab="pacts">🤝 پیمان عدم تجاوز</div>
+      <div class="tab" data-tab="events">🗒️ اتفاقات در جریان</div>
+      <div class="tab" data-tab="countries">🌍 کشورها</div>
+      <div class="tab" data-tab="forces">🪖 مشاهده نیروها</div>
+    </div>
+
+    <!-- Next day + Bitcoin -->
+    <div class="panel-tab" id="tab-nextday">
+      <div class="box">
+        <h3>🌅 رفتن به روز بعد</h3>
+        <div class="nd-top">
+          <div class="nd-stat"><span>روز جاری</span><b id="ndDay">—</b></div>
+          <div class="nd-stat"><span>قیمت بیت‌کوین</span><b id="ndPrice">—</b></div>
+          <div class="nd-stat"><span>تغییر آخرین روز</span><b id="ndLastChange">—</b></div>
+        </div>
+        <p class="nd-hint">
+          اتفاقات امروز و دفعات هر کدام را انتخاب کنید. با زدن «رفتن به روز بعد»، روز بازی برای همه جلو می‌رود، درآمد روزانه و تحقیقات
+          مثل قبل اعمال می‌شود و قیمت جدید بیت‌کوین ثبت می‌شود. جزء شانسی (تصادف)، اثر شتاب و بازگشت به میانگین را خود سیستم هنگام زدن دکمه اضافه می‌کند.
+        </p>
+      </div>
+
+      <div class="box">
+        <h3>۱) اتفاقات امروز و دفعات آن‌ها</h3>
+        <div id="ndEvents"></div>
+      </div>
+
+      <div class="box">
+        <h3>۲) خلاصه و رفتن به روز بعد</h3>
+        <div id="ndSummary"></div>
+        <button class="primary" id="nextDayBtn">🌅 رفتن به روز بعد</button>
+        <button class="small" id="ndResetBtn" style="margin-right:8px;">↺ پاک کردن انتخاب‌ها</button>
+        <div class="msg" id="nextDayMsg"></div>
+        <div id="ndResult"></div>
+      </div>
+
+      <div class="box">
+        <h3>📈 تاریخچه‌ی قیمت بیت‌کوین</h3>
+        <div id="ndHistory"></div>
+      </div>
+    </div>
+
+    <!-- Recent events -->
+    <div class="panel-tab active" id="tab-recent">
+      <div class="box">
+        <h3>اتفاقات اخیر</h3>
+        <p style="color:var(--text-dim); font-size:12px; margin:0 0 14px;">خلاصه‌ی همه‌ی رویدادهای تازه‌ی بازی (عملیات، تجارت، انتقال، محافظت) به ترتیب جدیدترین.</p>
+        <div id="recentEventsList"><div class="empty-note">در حال بارگذاری...</div></div>
+      </div>
+    </div>
+
+    <!-- Operations -->
+    <div class="panel-tab" id="tab-operations">
+      <div class="box">
+        <h3>درخواست‌های عملیاتی</h3>
+        <div class="tabs" style="margin-bottom:14px;">
+          <div class="tab active" data-opfilter="pending">در انتظار</div>
+          <div class="tab" data-opfilter="in_progress">در حال انجام</div>
+          <div class="tab" data-opfilter="completed">انجام‌شده</div>
+          <div class="tab" data-opfilter="rejected">ردشده</div>
+          <div class="tab" data-opfilter="all">همه</div>
+        </div>
+        <div id="operationsList"><div class="empty-note">در حال بارگذاری...</div></div>
+      </div>
+    </div>
+
+    <!-- Trades -->
+    <div class="panel-tab" id="tab-trades">
+      <div class="box">
+        <h3>پیشنهادهای تجاری و نفت‌کش‌ها</h3>
+        <p style="color:var(--text-dim); font-size:12px; margin:0 0 14px;">پیشنهادهایی که هر دو کشور پذیرفته‌اند («در انتظار تأیید مدیر بازی») نیاز به تأیید نهایی شما دارند تا نفت‌کش راه بیفتد. بعد از آن، سرنوشت نهایی نفت‌کش («در حال انجام») با یکی از سه گزینه توسط شما مشخص می‌شود.</p>
+        <div id="tradesList"><div class="empty-note">در حال بارگذاری...</div></div>
+      </div>
+    </div>
+
+    <!-- Garrisons -->
+    <div class="panel-tab" id="tab-garrisons">
+      <div class="box">
+        <h3>نیروهای محافظ مستقر در کشورهای دیگر</h3>
+        <p style="color:var(--text-dim); font-size:12px; margin:0 0 14px;">این نیروها بدون نیاز به تأیید شما ارسال می‌شوند و بازیکن هر زمان بخواهد می‌تواند خودش آن‌ها را بازگرداند. در صورت نیاز، شما هم می‌توانید از همین‌جا نیرویی را به‌صورت اجباری بازگردانید.</p>
+        <div id="garrisonsList"><div class="empty-note">در حال بارگذاری...</div></div>
+      </div>
+    </div>
+
+    <!-- Transfers -->
+    <div class="panel-tab" id="tab-transfers">
+      <div class="box">
+        <h3>درخواست‌های انتقال پول و نیرو بین کشورها</h3>
+        <p style="color:var(--text-dim); font-size:12px; margin:0 0 14px;">هر انتقال فقط با تأیید شما نهایی می‌شود؛ در همین لحظه پول یا نیرو از مبدأ کسر و به مقصد اضافه می‌شود.</p>
+        <div id="transfersList"><div class="empty-note">در حال بارگذاری...</div></div>
+      </div>
+    </div>
+
+    <!-- Cyber War -->
+    <div class="panel-tab" id="tab-cyberwar">
+      <div class="box">
+        <h3>عملیات‌های سایبری</h3>
+        <p style="color:var(--text-dim); font-size:12px; margin:0 0 14px;">با زدن «تأیید»، نتیجه (موفقیت/شکست، سرقت پول یا اطلاعات) کاملاً خودکار توسط سایت محاسبه و اجرا می‌شود؛ نیازی به ورود دستی نتیجه نیست.</p>
+        <div id="cyberOpsList"><div class="empty-note">در حال بارگذاری...</div></div>
+      </div>
+    </div>
+
+    <!-- Intel -->
+    <div class="panel-tab" id="tab-intel">
+      <div class="box">
+        <h3>اعطای مختصات شناسایی‌شده</h3>
+        <p style="color:var(--text-dim); font-size:12px; margin:0 0 14px;">
+          به یک کشور بگویید مکان دقیق یک زیرساخت (یا کاخ ریاست‌جمهوری) در کشور دیگری را کشف کرده است تا بتواند از داخل عملیات موشکی به همان مختصات حمله کند.
+          این مختصات از روز اعطا تا پایان روز بعد (مجموعاً ۲ روز) معتبر است؛ بعد از آن باید دوباره اعطا شود.
+        </p>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="intelToSelect">کشور دریافت‌کننده اطلاعات</label>
+            <select id="intelToSelect"></select>
+          </div>
+          <div class="field">
+            <label for="intelTargetSelect">کشور هدف (صاحب مکان)</label>
+            <select id="intelTargetSelect"></select>
+          </div>
+          <div class="field">
+            <label for="intelCitySelect">شهر</label>
+            <select id="intelCitySelect"></select>
+          </div>
+          <div class="field">
+            <label for="intelLocationSelect">مکان دقیق</label>
+            <select id="intelLocationSelect"></select>
+          </div>
+        </div>
+        <button class="primary" id="intelGrantBtn">🎯 اعطای این مختصات</button>
+        <div class="msg" id="intelMsg"></div>
+      </div>
+
+      <div class="box">
+        <h3>مختصات‌های اعطاشده</h3>
+        <div id="intelList"><div class="empty-note">در حال بارگذاری...</div></div>
+      </div>
+    </div>
+
+    <!-- Non-aggression pacts -->
+    <div class="panel-tab" id="tab-pacts">
+      <div class="box">
+        <h3>🤝 پیمان‌های عدم تجاوز</h3>
+        <p class="nd-hint">
+          روند: کشور A درخواست می‌دهد و مبلغ سپرده (اختیاری) را تعیین می‌کند ← کشور B می‌پذیرد و همان مبلغ را سپرده می‌گذارد ← اینجا برای تأیید نهایی شما می‌آید. با تأیید، سپرده‌ی هر دو کشور از بودجه‌ها کسر می‌شود؛
+          اگر یکی پول سپرده را نداشته باشد پیمان منتفی می‌شود. نقض پیمان با تأیید عملیات خصمانه (حمله‌ی زمینی، هوایی، دریایی، موشکی، سایبری یا حمله به نفت‌کش) به‌صورت خودکار اعمال می‌شود؛
+          برای موارد دیگر از دکمه‌ی «منتفی کردن پیمان» استفاده کنید. تنبیه: انتقال بودجه‌ی نقدی متخلف تا سقف ۴۰ میلیون به قربانی + انتقال سپرده‌ی او + ۳ روز نشان «پیمان‌شکن».
+        </p>
+        <div class="msg" id="pactsMsg"></div>
+      </div>
+      <div class="box"><h3>⏳ در انتظار تأیید شما</h3><div id="pactsPending"></div></div>
+      <div class="box"><h3>✅ پیمان‌های فعال</h3><div id="pactsActive"></div></div>
+      <div class="box"><h3>📨 در انتظار پاسخ کشور مقصد</h3><div id="pactsWaiting"></div></div>
+      <div class="box"><h3>🗂️ تاریخچه</h3><div id="pactsHistory"></div></div>
+    </div>
+
+    <!-- Statement reward -->
+    <div class="panel-tab" id="tab-reward">
+      <div class="box">
+        <h3>جایزه بیانیه</h3>
+        <p style="color:var(--text-dim); font-size:12px; margin:0 0 14px;">
+          کشور را انتخاب کنید و روی <b>آخرین معیاری که بیانیه‌اش قبول شد</b> بزنید؛ معیارهای پلکانی تا همان‌جا حساب می‌شوند.
+          معیار ۵ (خلاقیت) پلکانی نیست و با تیک جدا حساب می‌شود (فقط وقتی بیانیه دست‌کم معیار ۴ را گرفته باشد).
+        </p>
+
+        <div class="field" style="max-width:340px;">
+          <label for="rewardCountrySelect">کشور</label>
+          <select id="rewardCountrySelect"></select>
+        </div>
+
+        <div class="rw-list" id="rewardCriteriaList"></div>
+
+        <div class="rw-summary" id="rewardSummary"></div>
+
+        <button class="primary" id="rewardPayBtn" disabled>💰 واریز درآمد</button>
+        <button class="small" id="rewardResetBtn" style="margin-right:8px;">↺ پاک کردن انتخاب‌ها</button>
+        <div class="msg" id="rewardMsg"></div>
+      </div>
+    </div>
+
+    <!-- Events -->
+    <div class="panel-tab" id="tab-events">
+      <div class="box">
+        <h3>اتفاقات در جریان (نمایش داده‌شده در داشبورد همه بازیکنان)</h3>
+        <div class="field">
+          <textarea id="eventsTextarea" style="min-height:160px;" placeholder="متن اتفاقات در جریان را اینجا بنویسید..."></textarea>
+        </div>
+        <button class="primary" id="eventsSaveBtn">ذخیره</button>
+        <div class="msg" id="eventsMsg"></div>
+      </div>
+    </div>
+
+    <!-- Countries -->
+    <div class="panel-tab" id="tab-countries">
+      <div class="box">
+        <h3>کشورها و بازیکنان</h3>
+        <div id="countriesList"><div class="empty-note">در حال بارگذاری...</div></div>
+      </div>
+    </div>
+
+    <!-- Forces View (Read-only) -->
+    <div class="panel-tab" id="tab-forces">
+      <div class="box">
+        <h3>🪖 مشاهده نیروها</h3>
+        <p style="color:var(--text-dim); font-size:12px; margin:0 0 12px;">
+          نمایشی و فقط برای مشاهده است — هیچ تنظیماتی از این بخش قابل تغییر نیست. تعداد هر واحد شامل دارایی خود کشور به‌اضافه‌ی نیروهای محافظی است که کشورهای دیگر در آنجا مستقر کرده‌اند.
+        </p>
+        <input type="text" id="forcesSearch" placeholder="جستجوی نام کشور..." style="width:100%; margin-bottom:14px;">
+        <div id="forcesList"><div class="empty-note">در حال بارگذاری...</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyBVa6eGU6W7wWjofbHxiU-gCRSIF7tzlw4",
+    authDomain: "ww3-simulator.firebaseapp.com",
+    projectId: "ww3-simulator",
+    storageBucket: "ww3-simulator.firebasestorage.app",
+    messagingSenderId: "336681920712",
+    appId: "1:336681920712:web:39bdb6d84acca3dd22ddfd"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  function logActivity(icon, text){
+    db.collection('activityLog').add({ time: Date.now(), icon, text }).catch(err => {
+      console.error('خطا در ثبت رویداد:', err);
+    });
+  }
+
+  function fmtNum(n){ return Math.round(n).toLocaleString('en-US'); }
+
+  const COUNTRIES = [
+    { flag:'🇺🇸', name:'ایالات متحده آمریکا' },
+    { flag:'🇷🇺', name:'روسیه' },
+    { flag:'🇨🇳', name:'چین' },
+    { flag:'🇬🇧', name:'بریتانیا' },
+    { flag:'🇮🇹', name:'ایتالیا' },
+    { flag:'🇩🇪', name:'آلمان' },
+    { flag:'🇮🇷', name:'ایران' },
+    { flag:'🇮🇳', name:'هند' },
+    { flag:'🇮🇱', name:'اسرائیل' },
+    { flag:'🇯🇵', name:'ژاپن' }
+  ];
+
+  const CITY_DATA = {
+    'ایالات متحده آمریکا': ['واشنگتن دی‌سی', 'نیویورک', 'لس‌آنجلس', 'شیکاگو', 'هیوستون'],
+    'روسیه': ['مسکو', 'سن‌پترزبورگ', 'نووسیبیرسک', 'یکاترینبورگ', 'کازان'],
+    'چین': ['پکن', 'شانگهای', 'گوانگژو', 'شنژن', 'چنگدو'],
+    'بریتانیا': ['لندن', 'منچستر', 'بیرمنگام', 'لیورپول', 'ادینبورگ'],
+    'ایتالیا': ['رم', 'میلان', 'ناپل', 'تورین', 'ونیز'],
+    'آلمان': ['برلین', 'مونیخ', 'هامبورگ', 'کلن', 'فرانکفورت'],
+    'ایران': ['تهران', 'مشهد', 'اصفهان', 'شیراز', 'تبریز'],
+    'هند': ['دهلی نو', 'بمبئی', 'بنگلور', 'کلکته', 'چنای'],
+    'اسرائیل': ['اورشلیم', 'تل‌آویو', 'حیفا', 'بئرشبع', 'ایلات'],
+    'ژاپن': ['توکیو', 'اوزاکا', 'کیوتو', 'یوکوهاما', 'ناگویا']
+  };
+
+  // نام کاخ ریاست‌جمهوری هر کشور — همیشه در پایتخت (اولین شهر لیست) قرار دارد
+  const CAPITAL_PALACE = {
+    'ایالات متحده آمریکا': 'کاخ سفید',
+    'روسیه': 'کاخ کرملین',
+    'چین': 'کاخ ژونگ‌نانهای',
+    'بریتانیا': 'ساختمان داونینگ استریت',
+    'ایتالیا': 'کاخ کویرینال',
+    'آلمان': 'کاخ صدارت فدرال',
+    'ایران': 'ساختمان پاستور',
+    'هند': 'کاخ راشتراپاتی بهاون',
+    'اسرائیل': 'ساختمان کنست',
+    'ژاپن': 'کاخ امپراتوری توکیو'
+  };
+
+  /* ---------- داده‌های فروشگاه (برای ادیتور دارایی‌ها) ---------- */
+  const shopData = {
+    infantry: { label:'پیاده نظام', items:[
+      { name:'سرباز پیاده AK-47' },{ name:'سرباز زرهی M4' },{ name:'نارنجک‌انداز RPG-7' },
+      { name:'تک‌تیرانداز Barrett M82' },{ name:'تیم ضدتانک Javelin' },{ name:'چترباز لشکر ۸۲ هوابرد' },{ name:'تفنگدار دریایی USMC' },
+      { name:'کماندوی SAS' },{ name:'پیاده‌نظام مدرن HK416' },{ name:'پهپاد شاهد 136' }
+    ]},
+    artillery: { label:'توپخانه', items:[
+      { name:'خمپاره‌انداز M252' },{ name:'هویتزر سبک M119' },{ name:'توپ ساحلی بوفورس' },{ name:'توپ ضدهوایی ZU-23-2' },{ name:'هویتزر D-30' },
+      { name:'راکت‌انداز چندلوله HIMARS' },{ name:'پدافند گنبد آهنین (Iron Dome)' },{ name:'توپ خودکششی M109 پالادین' },{ name:'هویتزر سنگین M777' },
+      { name:'توپ خودکششی PzH 2000' },{ name:'پدافند S-300' },{ name:'پدافند لیزری Iron Beam' }
+    ]},
+    armor: { label:'یگان زرهی', items:[
+      { name:'تانک T-55' },{ name:'خودرو زرهی هامر (Humvee)' },{ name:'نفربر استرایکر (Stryker)' },{ name:'خودروی ضدکمین M-ATV (MRAP)' },
+      { name:'تانک T-72B3' },
+      { name:'تانک M1A2 آبرامز' },{ name:'تانک T-14 آرماتا' },{ name:'تانک Leopard 2A7' }
+    ]},
+    navy: { label:'نیروی دریایی', items:[
+      { name:'ناوچه آدمیرال گورشکوف' },{ name:'قایق تندرو ذوالفقار' },{ name:'ناوچه موشک‌انداز جماران' },
+      { name:'ناوشکن زوموالت (Zumwalt)' },{ name:'زیردریایی ویرجینیا (Virginia)' },
+      { name:'کشتی جنگی میزوری (Missouri)' },{ name:'ناو هواپیمابر جرالد فورد' },{ name:'ناو هواپیمابر آبراهام لینکلن' },{ name:'گروه ضربت ناو نیمیتز (Nimitz)' }
+    ]},
+    air: { label:'نیروی هوایی', items:[
+      { name:'هلیکوپتر رزمی AH-1 کبرا' },{ name:'جنگنده F-16 فالکون' },{ name:'بمب‌افکن سبک Su-24' },
+      { name:'پهپاد رزمی MQ-9 ریپر (UCAV)' },{ name:'هواپیمای سوخت‌رسان KC-135' },
+      { name:'جنگنده F-15 ایگل (فقط دفاع و رهگیری)' },{ name:'بمب‌افکن سنگین B-52 استراتوفورترس' },
+      { name:'بمب‌افکن رادارگریز B-2 اسپریت' },{ name:'جنگنده F-35 لایتنینگ' }
+    ]},
+    recon: { label:'نیروهای شناسایی', items:[
+      { name:'دیده‌بان پیشرو (FO)' },{ name:'پهپاد شناسایی RQ-7 شدو' },{ name:'ایستگاه شنود اشلون (Echelon)' },
+      { name:'پهپاد شناسایی RQ-4 گلوبال هاوک' },{ name:'هواپیمای شناسایی SR-71 بلک‌برد' },{ name:'ماهواره شناسایی KH-11' }
+    ]},
+    missile: { label:'یگان موشکی', items:[
+      { name:'لانچر موشک' },
+      { name:'موشک کلاس A — Scud (ضعیف)' },
+      { name:'موشک کلاس C — Tomahawk (کروز، دقت بالا)' },
+      { name:'موشک کلاس B — Iskander-M (متوسط)' },
+      { name:'موشک کلاس S — RS-28 Sarmat (بسیار قوی)' },
+      { name:'سامانه پدافند موشکی Patriot (فقط دفاع)' }
+    ]},
+    cyber: { label:'🖥️ جنگ سایبری', items:[
+      { name:'هکر مهاجم' },
+      { name:'هکر مدافع' },
+      { name:'کد ویروسی A (سرقت پول)' },
+      { name:'کد ویروسی B (سرقت اطلاعات)' },
+      { name:'کد ویروسی C (سرقت بیت‌کوین)' }
+    ]}
+  };
+  const infraGroups = [
+    { title:'اقتصاد', productionUnit:'coin', upkeepUnit:'oil', items:[
+      { name:'کارخانه تولیدی', production:12000000, upkeep:350 },
+      { name:'کارخانه صنعتی', production:30000000, upkeep:900 },
+      { name:'کارخانه هوشمند', production:50000000, upkeep:1500 }
+    ]},
+    { title:'نفت', productionUnit:'oil', upkeepUnit:'coin', items:[
+      { name:'چاه نفت', production:3250, upkeep:200000 },
+      { name:'معدن نفت', production:18000, upkeep:1500000 },
+      { name:'پالایشگاه نفت', production:34000, upkeep:4000000 }
+    ]}
+  ];
+
+  function gatherCityProduction(cities){
+    let coinIncome = 0, oilIncome = 0, coinUpkeep = 0, oilUpkeep = 0;
+    (cities || []).forEach(city => {
+      if(!city.owned || !city.infra) return;
+      infraGroups.forEach(group => {
+        group.items.forEach(item => {
+          if(city.infra[item.name]){
+            if(group.productionUnit === 'coin') coinIncome += item.production; else oilIncome += item.production;
+            if(group.upkeepUnit === 'coin') coinUpkeep += item.upkeep; else oilUpkeep += item.upkeep;
+          }
+        });
+      });
+    });
+    return { coinIncome, oilIncome, coinUpkeep, oilUpkeep };
+  }
+
+  // ابتدا درآمد امروز واریز می‌شود، سپس هزینه نگهداری کسر می‌شود.
+  // اگر منبع مقابل برای پرداخت هزینه نگهداری کافی نباشد، پرداخت جزئی انجام نمی‌شود؛
+  // به‌جایش، درآمدی که همان روز برای آن نوع تولید واریز شده بود پس گرفته می‌شود.
+  function applyDailyEconomy(cities, currentBudget, currentOil){
+    const { coinIncome, oilIncome, coinUpkeep, oilUpkeep } = gatherCityProduction(cities);
+
+    let budget = currentBudget + coinIncome;
+    let oil = currentOil + oilIncome;
+
+    let coinRevoked = false;
+    let oilRevoked = false;
+
+    // هزینه نگهداری کارخانه‌ها (تولید سکه) از نفت پرداخت می‌شود
+    if(oil >= oilUpkeep){
+      oil -= oilUpkeep;
+    }else{
+      budget -= coinIncome; // نفت کافی نیست: درآمد سکه امروز پس گرفته می‌شود
+      coinRevoked = true;
+    }
+
+    // هزینه نگهداری تأسیسات نفتی (تولید نفت) از سکه پرداخت می‌شود
+    if(budget >= coinUpkeep){
+      budget -= coinUpkeep;
+    }else{
+      oil -= oilIncome; // سکه کافی نیست: درآمد نفت امروز پس گرفته می‌شود
+      oilRevoked = true;
+    }
+
+    budget = Math.max(0, budget);
+    oil = Math.max(0, oil);
+
+    return { budget, oil, coinIncome, oilIncome, coinUpkeep, oilUpkeep, coinRevoked, oilRevoked };
+  }
+
+  function generateCode(){
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // بدون حروف/اعداد مشابه
+    let code = '';
+    for(let i=0;i<6;i++) code += chars[Math.floor(Math.random()*chars.length)];
+    return code;
+  }
+
+  /* ============ مسیر شروع: بررسی راه‌اندازی اولیه ============ */
+  let adminCode = null;
+
+  async function boot(){
+    try{
+      const configSnap = await db.collection('meta').doc('config').get();
+      if(!configSnap.exists){
+        document.getElementById('setupScreen').classList.remove('hidden');
+      }else{
+        document.getElementById('loginScreen').classList.remove('hidden');
+      }
+    }catch(err){
+      console.error(err);
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+  }
+  boot();
+
+  document.getElementById('setupBtn').addEventListener('click', async () => {
+    const code = document.getElementById('setupAdminCode').value.trim();
+    const msg = document.getElementById('setupMsg');
+    if(!code){
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'یک کد مدیریت وارد کنید.';
+      return;
+    }
+    msg.style.color = 'var(--amber)';
+    msg.textContent = 'در حال راه‌اندازی...';
+    document.getElementById('setupBtn').disabled = true;
+
+    try{
+      await db.collection('meta').doc('config').set({ adminCode: code });
+      await db.collection('meta').doc('game').set({ day: 1 }, { merge:true });
+      await db.collection('meta').doc('btc').set({
+        price: 1000000,
+        history: [{ day: 1, price: 1000000, change: 0 }],
+        updatedAt: Date.now()
+      });
+
+      const existing = await db.collection('countries').get();
+      if(existing.empty){
+        const rows = [];
+        for(const c of COUNTRIES){
+          const code2 = generateCode();
+          await db.collection('countries').add({
+            name: c.name,
+            flag: c.flag,
+            code: code2,
+            commander: '',
+            budget: 100000000,
+            oil: 40000,
+            btc: 0,
+            day: 1,
+            lastTickAt: Date.now(),
+            cities: (CITY_DATA[c.name] || []).map(n => ({ name:n, owned:true })),
+            assets: { military:{}, infra:{} },
+            researchLevel: 1,
+            research: { active:false, targetLevel:null, remainingDays:0 },
+            pendingLauncherReturns: []
+          });
+          rows.push('<tr><td>' + c.flag + ' ' + c.name + '</td><td class="code-generated">' + code2 + '</td></tr>');
+        }
+        document.getElementById('generatedCodesBody').innerHTML = rows.join('');
+        document.getElementById('generatedCodesBox').classList.remove('hidden');
+      }else{
+        document.getElementById('generatedCodesBody').innerHTML = '<tr><td colspan="2">کشورها از قبل ساخته شده بودند.</td></tr>';
+        document.getElementById('generatedCodesBox').classList.remove('hidden');
+      }
+
+      msg.style.color = 'var(--green)';
+      msg.textContent = '✅ راه‌اندازی با موفقیت انجام شد.';
+      adminCode = code;
+    }catch(err){
+      console.error(err);
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'خطا در راه‌اندازی: ' + err.message;
+    }finally{
+      document.getElementById('setupBtn').disabled = false;
+    }
+  });
+
+  document.getElementById('goToLoginBtn').addEventListener('click', () => {
+    document.getElementById('setupScreen').classList.add('hidden');
+    enterPanel();
+  });
+
+  document.getElementById('adminLoginBtn').addEventListener('click', async () => {
+    const code = document.getElementById('adminCodeInput').value.trim();
+    const msg = document.getElementById('loginMsg');
+    if(!code){
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'کد مدیریت را وارد کنید.';
+      return;
+    }
+    try{
+      const configSnap = await db.collection('meta').doc('config').get();
+      if(!configSnap.exists || configSnap.data().adminCode !== code){
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'کد مدیریت نادرست است.';
+        return;
+      }
+      adminCode = code;
+      document.getElementById('loginScreen').classList.add('hidden');
+      enterPanel();
+    }catch(err){
+      console.error(err);
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'خطا در ورود: ' + err.message;
+    }
+  });
+
+  function enterPanel(){
+    document.getElementById('panelScreen').classList.remove('hidden');
+    subscribeGlobalDay();
+    subscribeBtc();
+    subscribePacts();
+    subscribeActivityLog();
+    subscribeOperations();
+    subscribeTrades();
+    subscribeGarrisons();
+    subscribeTransfers();
+    subscribeCyberOps();
+    subscribeIntel();
+    subscribeEvents();
+    subscribeCountries();
+    startLauncherSweeper();
+  }
+
+  /* ============ بازگشت خودکار لانچرها (مستقل از آنلاین بودن بازیکن) ============ */
+  let sweepingLaunchers = false;
+
+  async function sweepLauncherReturns(){
+    if(sweepingLaunchers) return;
+    sweepingLaunchers = true;
+    try{
+      const now = Date.now();
+      for(const c of allCountries.slice()){
+        const pending = c.pendingLauncherReturns || [];
+        if(!pending.some(p => p.returnAt <= now)) continue;
+
+        await db.runTransaction(async (tx) => {
+          const ref = db.collection('countries').doc(c.id);
+          const snap = await tx.get(ref);
+          if(!snap.exists) return;
+          const d = snap.data();
+          const pend = d.pendingLauncherReturns || [];
+          const matured = pend.filter(p => p.returnAt <= now);
+          if(matured.length === 0) return;
+
+          const stillPending = pend.filter(p => p.returnAt > now);
+          // کشور فتح‌شده دیگر دارایی ندارد؛ فقط صف را پاک می‌کنیم
+          if(d.conquered){
+            tx.update(ref, { pendingLauncherReturns: stillPending });
+            return;
+          }
+          const assets = d.assets || { military:{}, infra:{} };
+          if(!assets.military) assets.military = {};
+          matured.forEach(p => {
+            if(!assets.military[p.catKey]) assets.military[p.catKey] = {};
+            assets.military[p.catKey][p.name] = (assets.military[p.catKey][p.name] || 0) + p.qty;
+          });
+          tx.update(ref, { assets, pendingLauncherReturns: stillPending });
+        });
+      }
+    }catch(err){
+      console.error('خطا در بازگرداندن لانچرها:', err);
+    }finally{
+      sweepingLaunchers = false;
+    }
+  }
+
+  function startLauncherSweeper(){
+    setInterval(sweepLauncherReturns, 10000);
+    setTimeout(sweepLauncherReturns, 3000);
+  }
+
+  /* ============ روز بازی (سراسری) ============ */
+  let currentGlobalDay = 1;
+
+  function subscribeGlobalDay(){
+    db.collection('meta').doc('game').onSnapshot(snap => {
+      const day = (snap.exists && snap.data().day) ? snap.data().day : 1;
+      currentGlobalDay = day;
+      document.getElementById('currentDayDisplay').textContent = 'روز ' + day;
+      renderIntelList();
+      if(typeof renderNextDayPanel === 'function' && document.getElementById('ndEvents')) renderNextDayPanel();
+    });
+  }
+
+  /* ============ پیمان عدم تجاوز ============ */
+  const PACT_MAX_PENALTY = 40000000;
+  const PACT_BREAKER_DAYS = 3;
+  let allPacts = [];
+  const pactChoosing = new Set();
+
+  function subscribePacts(){
+    db.collection('pacts').onSnapshot(snap => {
+      allPacts = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      renderPacts();
+    }, err => console.error('خطا در دریافت پیمان‌ها:', err));
+  }
+
+  function isBreakerCountry(c){ return !!c && (c.pactBreakerUntil || 0) > currentGlobalDay; }
+  function breakerText(c){ return isBreakerCountry(c) ? ' 🏴‍☠️ پیمان‌شکن' : ''; }
+  function adminBreakerBadge(c){
+    return isBreakerCountry(c) ? ' <span class="chip-sub" style="color:var(--red);">🏴‍☠️ پیمان‌شکن (تا روز ' + c.pactBreakerUntil + ')</span>' : '';
+  }
+  function breakerBadgeByName(name){ return adminBreakerBadge(allCountries.find(x => x.name === name)); }
+
+  async function readGameDayInTx(tx){
+    const g = await tx.get(db.collection('meta').doc('game'));
+    return (g.exists && g.data().day) ? g.data().day : 1;
+  }
+
+  // ---------- تنبیه نقض پیمان ----------
+  async function applyPactViolation(pactId, violatorId){
+    const pactRef = db.collection('pacts').doc(pactId);
+    let summary = '';
+    await db.runTransaction(async (tx) => {
+      const pSnap = await tx.get(pactRef);
+      if(!pSnap.exists || pSnap.data().status !== 'active') throw new Error('این پیمان دیگر فعال نیست.');
+      const pd = pSnap.data();
+      if(violatorId !== pd.fromId && violatorId !== pd.toId) throw new Error('کشور متخلف بخشی از این پیمان نیست.');
+      const winnerId = violatorId === pd.fromId ? pd.toId : pd.fromId;
+      const vRef = db.collection('countries').doc(violatorId);
+      const wRef = db.collection('countries').doc(winnerId);
+      const vSnap = await tx.get(vRef);
+      const wSnap = await tx.get(wRef);
+      const day = await readGameDayInTx(tx);
+      if(!vSnap.exists || !wSnap.exists) throw new Error('یکی از کشورها دیگر وجود ندارد.');
+      const V = vSnap.data(), W = wSnap.data();
+
+      const vIsFrom = violatorId === pd.fromId;
+      const held = !!pd.depositsHeld;
+      const vDeposit = held ? ((vIsFrom ? pd.depositFrom : pd.depositTo) || 0) : 0;
+      const wDeposit = held ? ((vIsFrom ? pd.depositTo : pd.depositFrom) || 0) : 0;
+      const penalty = Math.min(V.budget || 0, PACT_MAX_PENALTY);
+
+      tx.update(vRef, {
+        budget: (V.budget || 0) - penalty,
+        pactBreakerUntil: Math.max(V.pactBreakerUntil || 0, day + PACT_BREAKER_DAYS)
+      });
+      tx.update(wRef, { budget: (W.budget || 0) + penalty + vDeposit + wDeposit });
+      tx.update(pactRef, {
+        status: 'ended', endReason: 'violation',
+        violatorId, violatorName: V.name,
+        penalty, forfeited: vDeposit, returnedToLoyal: wDeposit,
+        endedDay: day, endedAt: Date.now()
+      });
+      summary = V.flag + ' ' + V.name + ' پیمان را با ' + W.flag + ' ' + W.name + ' نقض کرد — ' + fmtNum(penalty) + ' سکه' +
+        (vDeposit ? ' + سپرده‌ی ' + fmtNum(vDeposit) + ' سکه‌ای' : '') + ' به قربانی منتقل شد و تا روز ' + (day + PACT_BREAKER_DAYS - 1) + ' «پیمان‌شکن» است.';
+    });
+    logActivity('🏴‍☠️', summary);
+    return summary;
+  }
+
+  // ---------- پایان پیمان بدون تنبیه (سپرده‌ها برمی‌گردد) ----------
+  async function endPactNoFault(pactId, reason){
+    const pactRef = db.collection('pacts').doc(pactId);
+    let names = '';
+    await db.runTransaction(async (tx) => {
+      const pSnap = await tx.get(pactRef);
+      if(!pSnap.exists || pSnap.data().status !== 'active') throw new Error('این پیمان دیگر فعال نیست.');
+      const pd = pSnap.data();
+      const aRef = db.collection('countries').doc(pd.fromId);
+      const bRef = db.collection('countries').doc(pd.toId);
+      const aSnap = await tx.get(aRef);
+      const bSnap = await tx.get(bRef);
+      const day = await readGameDayInTx(tx);
+      if(pd.depositsHeld){
+        if(aSnap.exists && (pd.depositFrom || 0) > 0) tx.update(aRef, { budget: (aSnap.data().budget || 0) + pd.depositFrom });
+        if(bSnap.exists && (pd.depositTo || 0) > 0) tx.update(bRef, { budget: (bSnap.data().budget || 0) + pd.depositTo });
+      }
+      tx.update(pactRef, { status: 'ended', endReason: reason, endedDay: day, endedAt: Date.now() });
+      names = pd.fromFlag + ' ' + pd.fromName + ' و ' + pd.toFlag + ' ' + pd.toName;
+    });
+    const label = { mutual_violation:'نقض دوطرفه', mutual_exit:'خروج دوطرفه', admin_none:'تصمیم مدیر بازی (هیچ‌کدام متخلف نبود)', exit:'خروج' }[reason] || reason;
+    logActivity('🤝', 'پیمان ' + names + ' بدون تنبیه پایان یافت (' + label + ') و سپرده‌ها بازگردانده شد.');
+  }
+
+  // ---------- تأیید نهایی پیمان ----------
+  async function approvePact(pactId){
+    const pactRef = db.collection('pacts').doc(pactId);
+    let outcome = '';
+    await db.runTransaction(async (tx) => {
+      const pSnap = await tx.get(pactRef);
+      if(!pSnap.exists || pSnap.data().status !== 'pending_admin') throw new Error('این درخواست دیگر در دسترس نیست.');
+      const pd = pSnap.data();
+      const aRef = db.collection('countries').doc(pd.fromId);
+      const bRef = db.collection('countries').doc(pd.toId);
+      const aSnap = await tx.get(aRef);
+      const bSnap = await tx.get(bRef);
+      const day = await readGameDayInTx(tx);
+      const fail = (reason) => { tx.update(pactRef, { status: 'failed', failReason: reason, endedDay: day, endedAt: Date.now() }); outcome = 'منتفی شد: ' + reason; };
+
+      if(!aSnap.exists || !bSnap.exists) return fail('یکی از کشورها دیگر وجود ندارد');
+      const A = aSnap.data(), B = bSnap.data();
+      if(A.conquered || B.conquered) return fail('یکی از کشورها فتح شده است');
+      if((A.pactBreakerUntil || 0) > day) return fail(A.name + ' «پیمان‌شکن» است');
+      if((B.pactBreakerUntil || 0) > day) return fail(B.name + ' «پیمان‌شکن» است');
+      if(allPacts.some(x => x.id !== pactId && x.status === 'active' &&
+         ((x.fromId === pd.fromId && x.toId === pd.toId) || (x.fromId === pd.toId && x.toId === pd.fromId)))){
+        return fail('بین این دو کشور از قبل پیمان فعال وجود دارد');
+      }
+      if(pd.expiresOnDay && pd.expiresOnDay < day) return fail('مهلت پیمان (تا پایان روز ' + pd.expiresOnDay + ') گذشته است');
+      const dA = pd.depositFrom || 0, dB = pd.depositFrom || 0; // قانون: سپرده‌ی طرف مقابل همیشه هم‌مبلغ درخواست‌دهنده است
+      if(dA > (A.budget || 0)) return fail(A.name + ' پول سپرده‌ی خود را نداشت');
+      if(dB > (B.budget || 0)) return fail(B.name + ' پول سپرده‌ی خود را نداشت');
+
+      if(dA > 0) tx.update(aRef, { budget: (A.budget || 0) - dA });
+      if(dB > 0) tx.update(bRef, { budget: (B.budget || 0) - dB });
+      tx.update(pactRef, { status: 'active', signedDay: day, depositsHeld: (dA > 0), depositTo: dB, activatedAt: Date.now() });
+      outcome = 'پیمان بسته شد' + (dA > 0 ? ' و سپرده‌ی هر دو کشور (' + fmtNum(dA) + ' سکه) کسر شد' : '');
+    });
+    return outcome;
+  }
+
+  async function approvePactExit(pactId){
+    const pactRef = db.collection('pacts').doc(pactId);
+    let mutual = false;
+    await db.runTransaction(async (tx) => {
+      const pSnap = await tx.get(pactRef);
+      if(!pSnap.exists || pSnap.data().status !== 'active') throw new Error('این پیمان دیگر فعال نیست.');
+      const pd = pSnap.data();
+      if(!pd.exitFrom && !pd.exitTo) throw new Error('درخواست خروجی ثبت نشده است.');
+      const aRef = db.collection('countries').doc(pd.fromId);
+      const bRef = db.collection('countries').doc(pd.toId);
+      const aSnap = await tx.get(aRef);
+      const bSnap = await tx.get(bRef);
+      const day = await readGameDayInTx(tx);
+      if(pd.exitFrom && pd.exitTo){
+        mutual = true;
+        if(pd.depositsHeld){
+          if(aSnap.exists && (pd.depositFrom || 0) > 0) tx.update(aRef, { budget: (aSnap.data().budget || 0) + pd.depositFrom });
+          if(bSnap.exists && (pd.depositTo || 0) > 0) tx.update(bRef, { budget: (bSnap.data().budget || 0) + pd.depositTo });
+        }
+        tx.update(pactRef, { status: 'ended', endReason: 'mutual_exit', endedDay: day, endedAt: Date.now() });
+      }else{
+        tx.update(pactRef, { endsOnDay: day + 1, exitApprovedAt: Date.now() });
+      }
+    });
+    return mutual;
+  }
+
+  // ---------- عملیات خصمانه ← بررسی خودکار نقض پیمان ----------
+  function opVictimIds(op){
+    if(['air', 'navy', 'ground', 'missile'].indexOf(op.typeKey) >= 0){
+      const c = allCountries.find(x => x.name === op.target);
+      return c ? [c.id] : [];
+    }
+    if(op.typeKey === 'raid'){
+      const t = (typeof allTrades !== 'undefined' ? allTrades : []).find(x => x.id === op.tradeId);
+      return t ? [t.fromId, t.toId].filter(id => id !== op.countryId) : [];
+    }
+    return [];
+  }
+  function victimHasPendingHostileAgainst(victimId, attackerId, excludeId){
+    const ops = allOps.some(o => o.id !== excludeId && o.countryId === victimId && o.status === 'pending' && opVictimIds(o).indexOf(attackerId) >= 0);
+    const cyber = allCyberOps.some(o => o.id !== excludeId && o.attackerId === victimId && o.defenderId === attackerId && o.status === 'pending');
+    return ops || cyber;
+  }
+  async function handlePactsOnHostile(attackerId, victimIds, sourceId){
+    for(const vid of (victimIds || [])){
+      const pact = allPacts.find(p => p.status === 'active' &&
+        ((p.fromId === attackerId && p.toId === vid) || (p.toId === attackerId && p.fromId === vid)));
+      if(!pact) continue;
+      try{
+        if(victimHasPendingHostileAgainst(vid, attackerId, sourceId)){
+          await endPactNoFault(pact.id, 'mutual_violation');
+        }else{
+          await applyPactViolation(pact.id, attackerId);
+        }
+      }catch(err){
+        console.error('خطا در اجرای سازوکار نقض پیمان:', err);
+        alert('عملیات تأیید شد ولی اجرای خودکار نقض پیمان با خطا مواجه شد: ' + err.message + '\nمی‌توانید از تب «پیمان عدم تجاوز» دستی انجام دهید.');
+      }
+    }
+  }
+
+  // ---------- نمایش ----------
+  function pactAdminStatusText(p){
+    switch(p.status){
+      case 'pending_target': return '⏳ در انتظار پاسخ ' + escH(p.toName);
+      case 'pending_admin': return '⏳ منتظر تأیید شما';
+      case 'active': return '✅ فعال';
+      case 'rejected_target': return '❌ ' + escH(p.toName) + ' رد کرد';
+      case 'rejected_admin': return '❌ توسط مدیر رد شد';
+      case 'cancelled': return '↩️ توسط ' + escH(p.fromName) + ' لغو شد';
+      case 'failed': return '⚠️ منتفی شد: ' + escH(p.failReason || '');
+      case 'ended':
+        if(p.endReason === 'violation') return '🏴‍☠️ ' + escH(p.violatorName || '') + ' نقض کرد — ' + fmtNum(p.penalty || 0) + ' سکه' + (p.forfeited ? ' + سپرده ' + fmtNum(p.forfeited) : '') + ' منتقل شد (روز ' + (p.endedDay || '؟') + ')';
+        if(p.endReason === 'mutual_violation') return '⚖️ نقض دوطرفه — بدون تنبیه';
+        if(p.endReason === 'mutual_exit') return '🤝 خروج دوطرفه — بدون جریمه';
+        if(p.endReason === 'exit') return '🚪 خروج تأییدشده — بدون جریمه';
+        if(p.endReason === 'expired') return '⌛ به سررسید رسید (پایان روز ' + escH(p.expiresOnDay) + ') — بدون جریمه';
+        return '⚖️ منتفی توسط مدیر — بدون تنبیه';
+    }
+    return p.status;
+  }
+
+  function pactCardHtml(p){
+    const A = allCountries.find(c => c.id === p.fromId), B = allCountries.find(c => c.id === p.toId);
+    const stCls = { pending_admin:'pending', active:'approved', pending_target:'pending', ended:'completed', failed:'rejected', rejected_target:'rejected', rejected_admin:'rejected', cancelled:'rejected' }[p.status] || 'pending';
+
+    let rows = '';
+    rows += '<div class="rc-note role" style="font-size:17px; font-weight:700; text-align:center;">' + (p.expiresOnDay ? '⏳ این پیمان تا پایان روز <b>' + escH(p.expiresOnDay) + '</b> معتبر است' : '♾️ این پیمان تاریخ انقضا ندارد') + '</div>';
+    const depChips = '<div class="chips">' +
+      '<span class="chip">' + escH(p.fromFlag) + ' ' + escH(p.fromName) + ' <b>' + (p.depositFrom ? '🪙 ' + fmtNum(p.depositFrom) : 'بدون سپرده') + '</b></span>' +
+      '<span class="chip">' + escH(p.toFlag) + ' ' + escH(p.toName) + ' <b>' + (p.status === 'pending_target' ? '—' : (p.depositTo ? '🪙 ' + fmtNum(p.depositTo) : 'بدون سپرده')) + '</b></span>' +
+      (p.depositsHeld ? '<span class="chip chip-ok">🔒 سپرده‌ها کسر و قفل شده</span>' : '') +
+    '</div>';
+    rows += rcRow('سپرده‌ها', depChips);
+
+    if(p.status === 'pending_admin'){
+      const okA = A ? (A.budget || 0) >= (p.depositFrom || 0) : false;
+      const okB = B ? (B.budget || 0) >= (p.depositTo || 0) : false;
+      rows += rcRow('بررسی موجودی', '<div class="chips">' +
+        '<span class="chip ' + (okA ? 'chip-ok' : 'chip-bad') + '">' + (okA ? '✅' : '⚠️') + ' ' + escH(p.fromName) + ': بودجه <b>' + fmtNum(A ? A.budget || 0 : 0) + '</b></span>' +
+        '<span class="chip ' + (okB ? 'chip-ok' : 'chip-bad') + '">' + (okB ? '✅' : '⚠️') + ' ' + escH(p.toName) + ': بودجه <b>' + fmtNum(B ? B.budget || 0 : 0) + '</b></span>' +
+      '</div>');
+      if(isBreakerCountry(A) || isBreakerCountry(B)){
+        rows += rcNote('🏴‍☠️ هشدار', 'یکی از این دو کشور «پیمان‌شکن» است؛ تأیید، پیمان را منتفی می‌کند.', 'plain');
+      }
+    }
+    if(p.status === 'active'){
+      rows += rcRow('انعقاد', 'روز <b>' + (p.signedDay || '—') + '</b>');
+      const ex = [];
+      if(p.exitFrom) ex.push(escH(p.fromName) + ' (روز ' + p.exitFrom.day + ')');
+      if(p.exitTo) ex.push(escH(p.toName) + ' (روز ' + p.exitTo.day + ')');
+      if(p.endsOnDay) rows += rcNote('🚪 خروج تأیید شده', 'پیمان در روز ' + p.endsOnDay + ' (شروع روز) پایان می‌یابد و سپرده‌ها بازگردانده می‌شود. تا آن زمان هر اقدام خصمانه نقض است.', 'role');
+      if(ex.length) rows += rcNote('🚪 درخواست خروج از: ' + ex.join('، '), (p.exitFrom && p.exitTo) ? 'هر دو طرف درخواست داده‌اند؛ با تأیید، پیمان فوراً و بدون جریمه پایان می‌یابد.' : (p.endsOnDay ? 'قبلاً تأیید شده است.' : 'با تأیید، پیمان در روز بعدی بازی و بدون جریمه پایان می‌یابد.'), 'role');
+    }
+    if(['ended', 'failed', 'rejected_target', 'rejected_admin', 'cancelled', 'pending_target'].indexOf(p.status) >= 0){
+      rows += rcRow('وضعیت', pactAdminStatusText(p));
+    }
+
+    let actions = '';
+    if(p.status === 'pending_admin'){
+      actions = '<div class="req-actions"><button class="small" data-pact-act="approve" data-id="' + p.id + '">✅ تأیید و انعقاد پیمان</button>' +
+        '<button class="small danger" data-pact-act="reject" data-id="' + p.id + '">❌ رد</button></div>';
+    }else if(p.status === 'active'){
+      const canApproveExit = (p.exitFrom || p.exitTo) && (!p.endsOnDay || (p.exitFrom && p.exitTo));
+      actions = '<div class="req-actions">' +
+        (canApproveExit ? '<button class="small" data-pact-act="exitApprove" data-id="' + p.id + '">🚪 تأیید خروج</button>' : '') +
+        ((p.exitFrom || p.exitTo) && !p.endsOnDay ? '<button class="small" data-pact-act="exitReject" data-id="' + p.id + '">رد درخواست خروج</button>' : '') +
+        '<button class="small danger" data-pact-act="choose" data-id="' + p.id + '">🚫 منتفی کردن پیمان</button></div>';
+      if(pactChoosing.has(p.id)){
+        actions += '<div class="rc-note plain" style="margin-top:10px;"><span class="rc-note-title">چه کسی پیمان را نقض کرده است؟</span>' +
+          '<div class="req-actions" style="margin-top:6px;">' +
+            '<button class="small danger" data-pact-act="violation" data-id="' + p.id + '" data-violator="' + p.fromId + '">🏴‍☠️ ' + escH(p.fromFlag) + ' ' + escH(p.fromName) + '</button>' +
+            '<button class="small danger" data-pact-act="violation" data-id="' + p.id + '" data-violator="' + p.toId + '">🏴‍☠️ ' + escH(p.toFlag) + ' ' + escH(p.toName) + '</button>' +
+            '<button class="small" data-pact-act="none" data-id="' + p.id + '">⚖️ هیچ‌کدام (بدون تنبیه، سپرده‌ها برمی‌گردد)</button>' +
+            '<button class="small" data-pact-act="choose" data-id="' + p.id + '">انصراف</button>' +
+          '</div></div>';
+      }
+    }
+
+    return '<div class="req-card rc st-' + stCls + '">' +
+      '<div class="rc-head">' +
+        '<span class="rc-actor">' + escH(p.fromFlag) + ' ' + escH(p.fromName) + adminBreakerBadge(A) + '</span>' +
+        '<span class="rc-arrow">🤝</span>' +
+        '<span class="rc-actor">' + escH(p.toFlag) + ' ' + escH(p.toName) + adminBreakerBadge(B) + '</span>' +
+        '<span class="rc-time">' + utcTime(p.createdAt) + '</span>' +
+      '</div>' + rows + (actions ? '<div class="rc-actions">' + actions + '</div>' : '') +
+    '</div>';
+  }
+
+  function renderPacts(){
+    const pend = document.getElementById('pactsPending');
+    if(!pend) return;
+    const by = st => allPacts.filter(p => p.status === st).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const fill = (id, list, empty) => {
+      document.getElementById(id).innerHTML = list.length ? list.map(pactCardHtml).join('') : '<div class="empty-note">' + empty + '</div>';
+    };
+    fill('pactsPending', by('pending_admin'), 'درخواستی در انتظار تأیید نیست.');
+    fill('pactsActive', by('active'), 'پیمان فعالی وجود ندارد.');
+    fill('pactsWaiting', by('pending_target'), 'درخواستی در انتظار پاسخ کشور مقصد نیست.');
+    const hist = allPacts.filter(p => ['ended', 'failed', 'rejected_target', 'rejected_admin', 'cancelled'].indexOf(p.status) >= 0)
+      .sort((a, b) => (b.endedAt || b.createdAt || 0) - (a.endedAt || a.createdAt || 0)).slice(0, 30);
+    fill('pactsHistory', hist, 'هنوز سابقه‌ای وجود ندارد.');
+  }
+
+  function pactsMsg(text, ok){
+    const el = document.getElementById('pactsMsg');
+    if(!el) return;
+    el.style.color = ok ? 'var(--green)' : 'var(--red)';
+    el.textContent = text;
+  }
+
+  document.getElementById('tab-pacts').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-pact-act]');
+    if(!b || b.disabled) return;
+    const id = b.dataset.id, act = b.dataset.pactAct;
+    const p = allPacts.find(x => x.id === id);
+    if(!p) return;
+
+    try{
+      if(act === 'choose'){
+        if(pactChoosing.has(id)) pactChoosing.delete(id); else pactChoosing.add(id);
+        renderPacts();
+        return;
+      }
+      if(act === 'approve'){
+        if(!confirm('پیمان بین «' + p.fromName + '» و «' + p.toName + '» بسته شود؟\n\nسپرده‌ها (در صورت وجود) از بودجه‌ی دو کشور کسر می‌شود. اگر موجودی یکی کافی نباشد، پیمان منتفی می‌شود.')) return;
+        const out = await approvePact(id);
+        logActivity('🤝', 'پیمان ' + p.fromFlag + ' ' + p.fromName + ' و ' + p.toFlag + ' ' + p.toName + ': ' + out + '.');
+        pactsMsg(out, out.indexOf('منتفی') < 0);
+        return;
+      }
+      if(act === 'reject'){
+        if(!confirm('این پیمان رد شود؟')) return;
+        await db.collection('pacts').doc(id).update({ status: 'rejected_admin', endedAt: Date.now() });
+        pactsMsg('پیمان رد شد.', true);
+        return;
+      }
+      if(act === 'exitApprove'){
+        const mutual = !!(p.exitFrom && p.exitTo);
+        if(!confirm(mutual
+          ? 'هر دو کشور درخواست خروج داده‌اند. پیمان همین الان و بدون جریمه پایان یابد و سپرده‌ها برگردد؟'
+          : 'خروج تأیید شود؟ پیمان در روز بعدی بازی و بدون جریمه پایان می‌یابد (تا آن زمان هر اقدام خصمانه نقض است).')) return;
+        const done = await approvePactExit(id);
+        logActivity('🚪', 'خروج از پیمان ' + p.fromFlag + ' ' + p.fromName + ' و ' + p.toFlag + ' ' + p.toName + ' تأیید شد' + (done ? ' و پیمان فوراً پایان یافت.' : '؛ پیمان روز بعد پایان می‌یابد.'));
+        pactsMsg(done ? 'پیمان فوراً و بدون جریمه پایان یافت.' : 'خروج تأیید شد؛ پیمان در روز بعدی بازی پایان می‌یابد.', true);
+        return;
+      }
+      if(act === 'exitReject'){
+        if(!confirm('درخواست خروج رد شود؟')) return;
+        await db.collection('pacts').doc(id).update({ exitFrom: null, exitTo: null });
+        pactsMsg('درخواست خروج رد شد.', true);
+        return;
+      }
+      if(act === 'violation'){
+        const vid = b.dataset.violator;
+        const vName = vid === p.fromId ? p.fromName : p.toName;
+        if(!confirm('«' + vName + '» به‌عنوان پیمان‌شکن ثبت شود؟\n\n• بودجه‌ی نقدی او (تا سقف ' + fmtNum(PACT_MAX_PENALTY) + ' سکه) به طرف مقابل منتقل می‌شود.\n• سپرده‌ی او (در صورت وجود) به طرف مقابل می‌رسد و سپرده‌ی طرف مقابل برمی‌گردد.\n• ' + PACT_BREAKER_DAYS + ' روز نشان «پیمان‌شکن» می‌گیرد و نمی‌تواند پیمان جدید ببندد.')) return;
+        pactChoosing.delete(id);
+        const s = await applyPactViolation(id, vid);
+        pactsMsg('✅ ' + s, true);
+        return;
+      }
+      if(act === 'none'){
+        if(!confirm('پیمان بدون تنبیه منتفی شود و سپرده‌ها به صاحبانشان برگردد؟')) return;
+        pactChoosing.delete(id);
+        await endPactNoFault(id, 'admin_none');
+        pactsMsg('✅ پیمان بدون تنبیه منتفی شد و سپرده‌ها بازگردانده شد.', true);
+        return;
+      }
+    }catch(err){
+      console.error(err);
+      pactsMsg('خطا: ' + err.message, false);
+    }
+  });
+
+
+  /* ============ روز بعد + بازار بیت‌کوین ============ */
+  const BTC_CFG = { START:1000000, MIN:200000, MAX:5000000, MAX_DAILY:0.20, EVENT_CAP:0.15, REVERT:0.02, MOMENTUM:0.15 };
+
+  // impact: درصد اثر برای «هر بار» وقوع (بار اول ۱۰۰٪، بار دوم ۵۰٪، از بار سوم ۲۵٪ اثر دارد)
+  const BTC_EVENTS = [
+    { cat:'⚔️ جنگ و درگیری نظامی', items:[
+      { id:'first_clash', label:'اولین درگیری مستقیم سیزن', hint:'اولین عملیات تمام‌شده بین دو کشور — فقط یک‌بار در کل سیزن', impact:-3, once:true, war:true },
+      { id:'op_regular', label:'عملیات معمولی تمام‌شده', hint:'هر حمله‌ی زمینی، هوایی یا دریایی با تلفات', impact:-1, war:true },
+      { id:'missile_abc', label:'حمله‌ی موشکی کلاس A / B / C', hint:'هر شلیک تمام‌شده', impact:-2, war:true },
+      { id:'missile_s', label:'حمله‌ی موشکی کلاس S (Sarmat)', hint:'هر شلیک تمام‌شده', impact:-6, war:true },
+      { id:'infra_hit', label:'حمله به شهر یا زیرساخت مهم', hint:'تلفات زیرساخت در عملیات ثبت شده باشد', impact:-4, war:true },
+      { id:'capital_fall', label:'تصرف پایتخت', hint:'«تصرف پایتخت» توسط ادمین ثبت شده', impact:-8, war:true },
+      { id:'conquest', label:'فتح کامل یک کشور', hint:'کشوری به حالت «فتح‌شده» رفته', impact:-12, war:true },
+      { id:'tanker_hit', label:'نابودی نفت‌کش یا حمله‌ی موفق به آن', hint:'عملیات حمله به نفت‌کش موفق بوده', impact:-3 },
+      { id:'garrison', label:'اعزام نیروی محافظ به کشور دیگر', hint:'پیمان دفاعی عملی', impact:1 }
+    ]},
+    { cat:'🖥️ جنگ سایبری', items:[
+      { id:'hack_a', label:'هک موفق کد A (سرقت پول)', hint:'نتیجه‌ی عملیات سایبری', impact:-5 },
+      { id:'hack_b', label:'هک موفق کد B (سرقت اطلاعات)', hint:'نتیجه‌ی عملیات سایبری', impact:-2 },
+      { id:'hack_c', label:'هک موفق کد C (سرقت بیت‌کوین)', hint:'نتیجه‌ی عملیات سایبری — بیت‌کوین دزدیده شده', impact:-4 },
+      { id:'hack_big', label:'هک بزرگ', hint:'سرقت بیش از ۲۰ میلیون سکه در یک حمله', impact:-7 },
+      { id:'cyber_defended', label:'دفع موفق حمله‌ی سایبری', hint:'مدافع حمله را خنثی کرده', impact:1 }
+    ]},
+    { cat:'📜 دیپلماسی و بیانیه', items:[
+      { id:'ultimatum', label:'اولتیماتوم با ضمانت اجرا', hint:'بیانیه‌ای که معیار ۱۱ (پیامد و مهلت) را گرفته', impact:-2 },
+      { id:'threat', label:'تهدید علنی به حمله‌ی سنگین', hint:'به تشخیص ادمین', impact:-3 },
+      { id:'negotiation', label:'پیشنهاد مذاکره و راه خروج', hint:'بیانیه‌ی معیار ۱۰', impact:1 },
+      { id:'un_statement', label:'بیانیه‌ی سازمان ملل', hint:'بیانیه‌ی معیار ۱۴', impact:2 },
+      { id:'joint_statement', label:'بیانیه‌ی مشترک دو کشور یا بیشتر', hint:'ثبت‌شده توسط ادمین', impact:3 },
+      { id:'pact_break', label:'پیمان‌شکنی', hint:'نقض پیمان عدم تجاوز توسط یک کشور', impact:-2 },
+      { id:'ceasefire', label:'آتش‌بس یا پیمان صلح', hint:'بین دو کشوری که در جنگ بودند', impact:5 },
+      { id:'doctrine', label:'اعلام دکترین جدید', hint:'بیانیه‌ی معیار ۱۳ — فقط برای توضیح روز، اثر عددی ندارد', impact:0 }
+    ]},
+    { cat:'💰 اقتصاد و انرژی', items:[
+      { id:'econ_crisis', label:'بحران اقتصادی', hint:'اعلام ادمین', impact:-6 },
+      { id:'econ_boom', label:'رونق اقتصادی', hint:'اعلام ادمین', impact:6 },
+      { id:'oil_crisis', label:'بحران نفتی', hint:'چند نفت‌کش نابود شده یا تولید نفت شدیداً افت کرده', impact:-4 },
+      { id:'oil_trade_big', label:'تجارت بزرگ نفت', hint:'معامله‌ی بیش از ۵۰ هزار بشکه', impact:1 },
+      { id:'bankruptcy', label:'ورشکستگی', hint:'کشوری با بودجه‌ی منفی یا وام معوق', impact:-4 },
+      { id:'aid', label:'کمک مالی کلان', hint:'انتقال بیش از ۲۰ میلیون سکه به کشور دیگر', impact:2 },
+      { id:'tech_leap', label:'جهش فناوری', hint:'اولین کشوری که تحقیق سطح ۳ را تمام کرده', impact:2 },
+      { id:'quiet_day', label:'روز بدون درگیری', hint:'هیچ عملیات یا هک تمام‌شده‌ای ثبت نشده', impact:1 }
+    ]},
+    { cat:'🌐 رویدادهای ویژه (سناریوی ادمین)', items:[
+      { id:'nuke_rumor', label:'شایعه‌ی جنگ هسته‌ای یا بحران جهانی', hint:'سناریو', impact:-10 },
+      { id:'coup', label:'کودتا یا ناآرامی جهانی', hint:'سناریو', impact:-5 },
+      { id:'btc_ban', label:'ممنوعیت بیت‌کوین توسط یک قدرت بزرگ', hint:'سناریو', impact:-8 },
+      { id:'btc_adopt', label:'پذیرش رسمی بیت‌کوین توسط یک قدرت بزرگ', hint:'سناریو', impact:8 },
+      { id:'breakthrough', label:'کشف فناوری بزرگ', hint:'سناریو', impact:5 }
+    ]}
+  ];
+  const WAR_CRISIS = { id:'war_crisis', label:'بحران جنگی (۳ عملیات نظامی یا بیشتر — خودکار)', impact:-3 };
+
+  let btcDoc = { price: BTC_CFG.START, history: [], exists:false };
+  let btcCounts = {};
+  let btcInitTried = false;
+
+  function findBtcEvent(id){
+    for(const c of BTC_EVENTS){ const it = c.items.find(x => x.id === id); if(it) return it; }
+    return null;
+  }
+  function btcEventFactor(n){ return n <= 0 ? 0 : (n === 1 ? 1 : 1.5 + 0.25 * (n - 2)); }
+  function btcFirstClashUsed(){
+    return (btcDoc.history || []).some(h => (h.events || []).some(e => e.id === 'first_clash'));
+  }
+  function fmtPct(x){
+    const v = Math.abs(x);
+    const s = Number.isInteger(+v.toFixed(2)) ? v.toFixed(0) : v.toFixed(1);
+    return (x > 0 ? '+' : (x < 0 ? '−' : '')) + s + '%';
+  }
+  function pctClass(x){ return x < 0 ? 'nd-neg' : (x > 0 ? 'nd-pos' : ''); }
+
+  function computeEventEffect(){
+    const lines = [];
+    let total = 0, warCount = 0;
+    BTC_EVENTS.forEach(cat => cat.items.forEach(it => {
+      const n = btcCounts[it.id] || 0;
+      if(n > 0){
+        const eff = it.impact * btcEventFactor(n);
+        lines.push({ id: it.id, label: it.label, count: n, impact: eff });
+        total += eff;
+        if(it.war) warCount += n;
+      }
+    }));
+    if(warCount >= 3){
+      lines.push({ id: WAR_CRISIS.id, label: WAR_CRISIS.label, count: 1, impact: WAR_CRISIS.impact, auto: true });
+      total += WAR_CRISIS.impact;
+    }
+    const cap = BTC_CFG.EVENT_CAP * 100;
+    return { lines, total, capped: Math.max(-cap, Math.min(cap, total)), warCount };
+  }
+
+  function drawBtcRandom(){
+    const r = Math.random();
+    const t = r < 0.75 ? { name:'عادی', amp:0.04 } : (r < 0.95 ? { name:'پرنوسان', amp:0.08 } : { name:'شوک', amp:0.14 });
+    return { name: t.name, amp: t.amp, value: (Math.random() * 2 - 1) * t.amp };
+  }
+
+  function subscribeBtc(){
+    db.collection('meta').doc('btc').onSnapshot(async snap => {
+      if(snap.exists){
+        const d = snap.data();
+        btcDoc = { price: d.price || BTC_CFG.START, history: Array.isArray(d.history) ? d.history : [], exists:true };
+      }else{
+        btcDoc = { price: BTC_CFG.START, history: [], exists:false };
+        if(!btcInitTried){
+          btcInitTried = true;
+          try{
+            const g = await db.collection('meta').doc('game').get();
+            const day = (g.exists && g.data().day) ? g.data().day : 1;
+            await db.collection('meta').doc('btc').set({
+              price: BTC_CFG.START,
+              history: [{ day, price: BTC_CFG.START, change: 0 }],
+              updatedAt: Date.now()
+            });
+          }catch(err){ console.error('خطا در ساخت بازار بیت‌کوین:', err); }
+        }
+      }
+      renderNextDayPanel();
+    }, err => console.error(err));
+  }
+
+  function renderNextDayPanel(){
+    const evBox = document.getElementById('ndEvents');
+    if(!evBox) return;
+
+    // --- آمار بالا ---
+    document.getElementById('ndDay').textContent = 'روز ' + currentGlobalDay + ' ← ' + (currentGlobalDay + 1);
+    document.getElementById('ndPrice').textContent = '🪙 ' + fmtNum(btcDoc.price);
+    const hist = btcDoc.history || [];
+    const last = hist[hist.length - 1];
+    const lcEl = document.getElementById('ndLastChange');
+    if(last && hist.length > 1 && typeof last.change === 'number'){
+      lcEl.innerHTML = '<span class="' + pctClass(last.change) + '" dir="ltr">' + fmtPct(last.change * 100) + '</span>';
+    }else{
+      lcEl.textContent = '—';
+    }
+
+    // --- لیست رویدادها ---
+    const clashUsed = btcFirstClashUsed();
+    evBox.innerHTML = BTC_EVENTS.map(cat =>
+      '<div class="ev-cat">' + cat.cat + '</div>' +
+      cat.items.map(it => {
+        const n = btcCounts[it.id] || 0;
+        const disabledOnce = it.once && clashUsed;
+        const max = it.once ? 1 : 9;
+        const eff = it.impact * btcEventFactor(n);
+        const cls = it.impact < 0 ? 'neg' : (it.impact > 0 ? 'pos' : 'zero');
+        return '<div class="ev-row' + (n > 0 ? ' on' : '') + (disabledOnce ? ' off' : '') + '">' +
+          '<div class="ev-info"><div class="ev-label">' + escH(it.label) + (disabledOnce ? ' <span style="color:var(--text-dim);font-size:11px;">(قبلاً ثبت شده)</span>' : '') + '</div><div class="ev-hint">' + escH(it.hint) + '</div></div>' +
+          '<span class="ev-impact ' + cls + '">' + fmtPct(it.impact) + '</span>' +
+          '<div class="ev-counter">' +
+            '<button type="button" class="ev-btn" data-act="dec" data-id="' + it.id + '"' + ((n <= 0 || disabledOnce) ? ' disabled' : '') + '>−</button>' +
+            '<span class="ev-n">' + n + '</span>' +
+            '<button type="button" class="ev-btn" data-act="inc" data-id="' + it.id + '"' + ((n >= max || disabledOnce) ? ' disabled' : '') + '>+</button>' +
+          '</div>' +
+          '<span class="ev-eff">' + (n > 0 ? '= ' + fmtPct(eff) : '') + '</span>' +
+        '</div>';
+      }).join('')
+    ).join('');
+
+    // --- خلاصه ---
+    const ev = computeEventEffect();
+    const basePrice = Math.round(btcDoc.price * (1 + ev.capped / 100));
+    let rows = '';
+    if(ev.lines.length === 0){
+      rows = '<div class="row"><span style="color:var(--text-dim);">هیچ رویدادی انتخاب نشده (روز آرام)</span><b></b></div>';
+    }else{
+      rows = ev.lines.map(l =>
+        '<div class="row"><span>' + escH(l.label) + (l.count > 1 ? ' <span style="color:var(--text-dim);">× ' + l.count + '</span>' : '') + '</span><b class="' + pctClass(l.impact) + '">' + fmtPct(l.impact) + '</b></div>'
+      ).join('');
+    }
+    const capNote = Math.abs(ev.total) > Math.abs(ev.capped) + 1e-9 ? ' <span style="color:var(--amber);font-size:11px;">(به سقف ±' + (BTC_CFG.EVENT_CAP * 100) + '% محدود شد)</span>' : '';
+    document.getElementById('ndSummary').innerHTML =
+      '<div class="nd-sum">' + rows +
+        '<div class="row tot"><span>جمع اثر رویدادها' + capNote + '</span><b class="' + pctClass(ev.capped) + '">' + fmtPct(ev.capped) + '</b></div>' +
+        '<div class="row"><span>قیمت پایه‌ی فردا (قبل از تصادف، شتاب و بازگشت به میانگین)</span><b>🪙 ' + fmtNum(basePrice) + '</b></div>' +
+      '</div>';
+
+    // --- تاریخچه ---
+    const hbox = document.getElementById('ndHistory');
+    if(hist.length === 0){
+      hbox.innerHTML = '<div class="empty-note">هنوز تاریخچه‌ای ثبت نشده است.</div>';
+    }else{
+      hbox.innerHTML = '<div style="overflow-x:auto;"><table class="nd-hist"><thead><tr><th>روز</th><th>قیمت</th><th>تغییر</th><th>تصادف</th></tr></thead><tbody>' +
+        hist.slice(-12).reverse().map((h, idx, arr) => {
+          const ch = (typeof h.change === 'number' && h.day !== undefined && (hist.length > 1)) ? h.change : null;
+          return '<tr><td>' + escH(h.day) + '</td><td class="num">' + fmtNum(h.price) + '</td>' +
+            '<td class="num ' + (ch === null ? '' : pctClass(ch)) + '">' + (ch === null || ch === 0 && !h.events ? '—' : fmtPct(ch * 100)) + '</td>' +
+            '<td>' + (h.random ? escH(h.random.tier) + ' <span class="num" dir="ltr">' + fmtPct(h.random.value) + '</span>' : '—') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+  }
+
+  document.getElementById('ndEvents').addEventListener('click', (e) => {
+    const b = e.target.closest('.ev-btn');
+    if(!b || b.disabled) return;
+    const it = findBtcEvent(b.dataset.id);
+    if(!it) return;
+    const max = it.once ? 1 : 9;
+    let n = btcCounts[it.id] || 0;
+    n = (b.dataset.act === 'inc') ? Math.min(max, n + 1) : Math.max(0, n - 1);
+    if(n === 0) delete btcCounts[it.id]; else btcCounts[it.id] = n;
+    renderNextDayPanel();
+  });
+
+  document.getElementById('ndResetBtn').addEventListener('click', () => {
+    btcCounts = {};
+    document.getElementById('ndResult').innerHTML = '';
+    document.getElementById('nextDayMsg').textContent = '';
+    renderNextDayPanel();
+  });
+
+  document.getElementById('gotoNextDayTab').addEventListener('click', () => {
+    const t = document.querySelector('#tabsNav .tab[data-tab="nextday"]');
+    if(t) t.click();
+  });
+
+  document.getElementById('nextDayBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('nextDayBtn');
+    const msg = document.getElementById('nextDayMsg');
+    const resultBox = document.getElementById('ndResult');
+
+    const ev = computeEventEffect();
+    const evTxt = ev.lines.length ? ev.lines.map(l => l.label + (l.count > 1 ? ' ×' + l.count : '')).join('، ') : 'هیچ رویدادی انتخاب نشده';
+    if(!confirm('رفتن به روز ' + (currentGlobalDay + 1) + '؟\n\nرویدادها: ' + evTxt + '\nاثر رویدادها روی قیمت بیت‌کوین: ' + fmtPct(ev.capped) +
+                '\n\nاین کار برای همه‌ی کشورها اعمال می‌شود و قابل بازگشت نیست.')) return;
+
+    btn.disabled = true;
+    msg.style.color = 'var(--amber)';
+    msg.textContent = 'در حال پردازش روز بعد...';
+    resultBox.innerHTML = '';
+
+    try{
+      const gameSnap = await db.collection('meta').doc('game').get();
+      const currentDay = (gameSnap.exists && gameSnap.data().day) ? gameSnap.data().day : 1;
+      const newDay = currentDay + 1;
+
+      // ---------- قیمت جدید بیت‌کوین ----------
+      const btcSnap = await db.collection('meta').doc('btc').get();
+      let prevPrice = BTC_CFG.START, history = [];
+      if(btcSnap.exists){
+        prevPrice = btcSnap.data().price || BTC_CFG.START;
+        history = Array.isArray(btcSnap.data().history) ? btcSnap.data().history : [];
+      }else{
+        history = [{ day: currentDay, price: prevPrice, change: 0 }];
+      }
+      const lastEntry = history[history.length - 1];
+      const lastChange = (lastEntry && typeof lastEntry.change === 'number' && history.length > 1) ? lastEntry.change : 0;
+
+      const E = ev.capped / 100;
+      const rnd = drawBtcRandom();
+      const M = -BTC_CFG.REVERT * (prevPrice / BTC_CFG.START - 1);
+      const Mom = BTC_CFG.MOMENTUM * lastChange;
+      const rawR = E + rnd.value + M + Mom;
+      const r = Math.max(-BTC_CFG.MAX_DAILY, Math.min(BTC_CFG.MAX_DAILY, rawR));
+      let newPrice = Math.round(prevPrice * (1 + r) / 100) * 100;
+      newPrice = Math.max(BTC_CFG.MIN, Math.min(BTC_CFG.MAX, newPrice));
+      const realChange = newPrice / prevPrice - 1;
+
+      const entry = {
+        day: newDay,
+        price: newPrice,
+        change: +realChange.toFixed(5),
+        events: ev.lines.map(l => ({ id: l.id, count: l.count, impact: +l.impact.toFixed(2) })),
+        random: { tier: rnd.name, value: +(rnd.value * 100).toFixed(2) },
+        revert: +(M * 100).toFixed(2),
+        momentum: +(Mom * 100).toFixed(2)
+      };
+      const newHistory = history.concat([entry]).slice(-60);
+
+      // ---------- اقتصاد روزانه (مثل قبل) ----------
+      // پیمان‌هایی که خروجشان تأیید شده و موعدشان رسیده (سپرده‌ها همراه اقتصاد روزانه برمی‌گردد)
+      const pactsSnap = await db.collection('pacts').where('status', '==', 'active').get();
+      const pactRefund = {};
+      const endingPacts = [];
+      pactsSnap.docs.forEach(d => {
+        const pd = d.data();
+        const exitDue = !!(pd.endsOnDay && pd.endsOnDay <= newDay);
+        const expired = !!(pd.expiresOnDay && pd.expiresOnDay < newDay);
+        if(exitDue || expired){
+          endingPacts.push({ ref: d.ref, pd, reason: exitDue ? 'exit' : 'expired' });
+          if(pd.depositsHeld){
+            pactRefund[pd.fromId] = (pactRefund[pd.fromId] || 0) + (pd.depositFrom || 0);
+            pactRefund[pd.toId] = (pactRefund[pd.toId] || 0) + (pd.depositTo || 0);
+          }
+        }
+      });
+
+      const countriesSnap = await db.collection('countries').get();
+      const batch = db.batch();
+
+      countriesSnap.docs.forEach(docSnap => {
+        const c = docSnap.data();
+        const econ = applyDailyEconomy(c.cities, c.budget || 0, c.oil || 0);
+        const budget = econ.budget + (pactRefund[docSnap.id] || 0);
+        const oil = econ.oil;
+
+        let research = c.research || { active:false, targetLevel:null, remainingDays:0 };
+        let researchLevel = c.researchLevel || 1;
+
+        if(research.active){
+          research = Object.assign({}, research, { remainingDays: research.remainingDays - 1 });
+          if(research.remainingDays <= 0){
+            researchLevel = research.targetLevel;
+            research = { active:false, targetLevel:null, remainingDays:0 };
+          }
+        }
+
+        batch.update(docSnap.ref, { budget, oil, research, researchLevel });
+      });
+
+      endingPacts.forEach(x => batch.update(x.ref, { status: 'ended', endReason: x.reason, endedDay: newDay, endedAt: Date.now() }));
+
+      batch.set(db.collection('meta').doc('game'), { day: newDay }, { merge:true });
+      batch.set(db.collection('meta').doc('btc'), { price: newPrice, history: newHistory, updatedAt: Date.now() });
+
+      await batch.commit();
+
+      endingPacts.forEach(x => logActivity('🚪', 'پیمان ' + x.pd.fromFlag + ' ' + x.pd.fromName + ' و ' + x.pd.toFlag + ' ' + x.pd.toName + (x.reason === 'expired' ? ' به سررسید رسید (پایان روز ' + x.pd.expiresOnDay + ') و پایان یافت (بدون جریمه).' : ' با خروج تأییدشده پایان یافت (بدون جریمه).')));
+      logActivity('🌅', 'روز ' + newDay + ' آغاز شد — بیت‌کوین: ' + fmtNum(prevPrice) + ' ← ' + fmtNum(newPrice) + ' (' + fmtPct(realChange * 100) + ')');
+
+      msg.style.color = 'var(--green)';
+      msg.textContent = '✅ همه کشورها به روز ' + newDay + ' منتقل شدند؛ درآمد روزانه واریز، تحقیقات به‌روزرسانی و قیمت بیت‌کوین ثبت شد.';
+
+      const part = (label, val) => '<div>' + label + ': <b class="' + pctClass(val) + '">' + fmtPct(val) + '</b></div>';
+      resultBox.innerHTML = '<div class="nd-result">' +
+        '<div>🌅 <b>روز ' + newDay + '</b> — قیمت بیت‌کوین: <b>' + fmtNum(prevPrice) + '</b> ← <b>' + fmtNum(newPrice) + '</b> ' +
+          '(<b class="' + pctClass(realChange) + '">' + fmtPct(realChange * 100) + '</b>)</div>' +
+        part('اثر رویدادها', E * 100) +
+        '<div>تصادف (روز «' + rnd.name + '»): <b class="' + pctClass(rnd.value) + '">' + fmtPct(rnd.value * 100) + '</b></div>' +
+        part('شتاب روز قبل', Mom * 100) +
+        part('بازگشت به میانگین', M * 100) +
+        (Math.abs(rawR) > BTC_CFG.MAX_DAILY ? '<div style="color:var(--amber);">تغییر روزانه به سقف ±' + (BTC_CFG.MAX_DAILY * 100) + '% محدود شد.</div>' : '') +
+      '</div>';
+
+      btcCounts = {};
+      renderNextDayPanel();
+    }catch(err){
+      console.error(err);
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'خطا در پردازش روز بعد: ' + err.message;
+    }finally{
+      btn.disabled = false;
+    }
+  });
+
+  /* ============ پایان سیزن ============ */
+  async function deleteCollection(collectionName){
+    const snap = await db.collection(collectionName).get();
+    const docs = snap.docs;
+    const chunkSize = 400;
+    for(let i = 0; i < docs.length; i += chunkSize){
+      const batch = db.batch();
+      docs.slice(i, i + chunkSize).forEach(d => batch.delete(d.ref));
+      await batch.commit();
+    }
+  }
+
+  document.getElementById('endSeasonBtn').addEventListener('click', async () => {
+    const msg = document.getElementById('endSeasonMsg');
+
+    const ok1 = confirm('⚠️ این کار تمام اطلاعات بازی (همه کشورها و کدهای دسترسی، عملیات‌ها، تجارت‌ها، اتفاقات در جریان، روز بازی) و حتی کد مدیریت خودتان را برای همیشه پاک می‌کند. این کار غیرقابل بازگشت است.\n\nآیا مطمئن هستید؟');
+    if(!ok1) return;
+
+    const typed = prompt('برای تأیید نهایی، دقیقاً همین عبارت را تایپ کنید: پایان بده');
+    if(typed !== 'پایان بده'){
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'عبارت تأیید مطابقت نداشت؛ پایان سیزن لغو شد.';
+      return;
+    }
+
+    const btn = document.getElementById('endSeasonBtn');
+    btn.disabled = true;
+    btn.textContent = 'در حال پاک‌سازی کامل...';
+    msg.style.color = 'var(--amber)';
+    msg.textContent = 'در حال پاک‌سازی همه اطلاعات، صبر کنید...';
+
+    try{
+      await deleteCollection('countries');
+      await deleteCollection('operations');
+      await deleteCollection('trades');
+      await deleteCollection('garrisons');
+      await deleteCollection('transfers');
+      await deleteCollection('cyberOps');
+      await deleteCollection('intel');
+      await deleteCollection('activityLog');
+      await deleteCollection('pacts');
+      await db.collection('meta').doc('events').delete().catch(() => {});
+      await db.collection('meta').doc('game').delete().catch(() => {});
+      await db.collection('meta').doc('btc').delete().catch(() => {});
+      await db.collection('meta').doc('config').delete().catch(() => {});
+
+      alert('✅ سیزن پایان یافت و تمام اطلاعات پاک شد. صفحه اکنون بارگذاری مجدد می‌شود تا سیزن جدید را راه‌اندازی کنید.');
+      window.location.reload();
+    }catch(err){
+      console.error(err);
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'خطا در پاک‌سازی: ' + err.message;
+      btn.disabled = false;
+      btn.textContent = '🗑️ پایان سیزن (پاک‌سازی کامل)';
+    }
+  });
+
+  /* ============ تب‌ها ============ */
+  document.getElementById('tabsNav').addEventListener('click', (e) => {
+    const tab = e.target.closest('.tab');
+    if(!tab) return;
+    document.querySelectorAll('#tabsNav .tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.panel-tab').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+  });
+
+  /* ============ توابع کمکی نمایش کارت‌ها ============ */
+  function escH(s){
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  function utcTime(ts){
+    if(!ts) return '';
+    const t = new Date(ts);
+    return String(t.getUTCHours()).padStart(2,'0') + ':' + String(t.getUTCMinutes()).padStart(2,'0') + ' UTC';
+  }
+  function unitChips(units){
+    const list = (units || []).filter(u => u && u.qty > 0);
+    if(list.length === 0) return '<span class="rc-muted">—</span>';
+    return '<div class="chips">' + list.map(u =>
+      '<span class="chip">' + escH(u.name) + ' <b>×' + fmtNum(u.qty) + '</b>' +
+      (u.returnAfterMs ? ' <span class="chip-sub">⏱ بازگشت پس از ' + fmtNum(u.returnAfterMs / 60000) + ' دقیقه</span>' : '') +
+      '</span>'
+    ).join('') + '</div>';
+  }
+  function rcRow(label, html){
+    return '<div class="rc-row"><div class="rc-label">' + label + '</div><div class="rc-value">' + html + '</div></div>';
+  }
+  function rcNote(title, text, cls){
+    return '<div class="rc-note ' + (cls || '') + '"><span class="rc-note-title">' + title + '</span>' + escH(text) + '</div>';
+  }
+
+  /* ============ عملیات ============ */
+  let allOps = [];
+  let opFilter = 'pending';
+
+  function subscribeOperations(){
+    db.collection('operations').orderBy('createdAt', 'desc').limit(300).onSnapshot(snap => {
+      allOps = snap.docs.map(d => Object.assign({ id:d.id }, d.data()));
+      renderOperations();
+      if(document.getElementById('tradesList')) renderTrades();
+    });
+  }
+
+  document.querySelectorAll('[data-opfilter]').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('[data-opfilter]').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      opFilter = t.dataset.opfilter;
+      renderOperations();
+    });
+  });
+
+  const OP_STATUS_LABEL = { pending:'در انتظار', in_progress:'در حال انجام', completed:'انجام‌شده', rejected:'ردشده', approved:'در حال انجام' };
+
+  function opDetails(o){
+    if(o.details) return o.details;
+    // درخواست‌های قدیمی (بدون داده ساختاریافته): توضیحات را از متن خلاصه جدا می‌کنیم
+    const d = { legacy:true, notes:'', raw:'' };
+    const rest = [];
+    String(o.summary || '').split(' | ').forEach(pt => {
+      if(pt.indexOf('📝 توضیحات:') === 0) d.notes = pt.replace('📝 توضیحات:', '').trim();
+      else rest.push(pt);
+    });
+    d.raw = rest.join(' | ');
+    return d;
+  }
+
+  function renderOperations(){
+    const box = document.getElementById('operationsList');
+    let list = allOps.slice();
+    if(opFilter !== 'all') list = list.filter(o => o.status === opFilter || (opFilter === 'in_progress' && o.status === 'approved'));
+    list.sort((a,b) => b.createdAt - a.createdAt);
+
+    if(list.length === 0){
+      box.innerHTML = '<div class="empty-note">درخواستی در این دسته وجود ندارد.</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(o => {
+      const d = opDetails(o);
+      const st = (o.status === 'approved') ? 'in_progress' : o.status;
+
+      let actions = '<span class="badge ' + o.status + '">' + (OP_STATUS_LABEL[o.status] || o.status) + '</span>';
+      if(o.status === 'pending'){
+        actions = '<div class="req-actions"><button class="small" data-approve="' + o.id + '">✅ تأیید (شروع عملیات)</button><button class="small danger" data-reject="' + o.id + '">❌ رد (بازگرداندن نیرو)</button></div>';
+      }else if((o.status === 'in_progress' || o.status === 'approved') && o.typeKey !== 'protect' && o.typeKey !== 'recall_garrison'){
+        const retreatBadge = o.retreatRequested ? '<span class="badge rejected">🏳️ درخواست عقب‌نشینی داده شده</span>' : '';
+        actions = '<div class="req-actions"><span class="badge in_progress">در حال انجام</span>' + retreatBadge + '<button class="small" data-finish="' + o.id + '">🏁 پایان عملیات و ثبت تلفات</button></div>';
+      }
+
+      let rows = '';
+
+      // هدف / مقصد
+      const city = d.city || o.targetCity;
+      if(d.dest){
+        rows += rcRow('مقصد', '📍 <b>' + escH(d.dest) + '</b>');
+      }else if(d.location){
+        rows += rcRow('کشور هدف', '🎯 <b>' + escH(o.target) + '</b>');
+        rows += rcRow('نقطه هدف', '📌 <b>' + escH(d.location) + '</b>' + (city ? ' <span class="chip chip-city">🏙️ ' + escH(city) + '</span>' : ''));
+      }else{
+        rows += rcRow('هدف', '🎯 <b>' + escH(o.target) + '</b>' + (city ? ' <span class="chip chip-city">🏙️ شهر ' + escH(city) + '</span>' : ''));
+      }
+
+      // نیروها
+      rows += rcRow(o.typeKey === 'recall_garrison' ? 'نیروهای بازگشتی' : 'نیروهای اعزامی', unitChips(o.unitsUsed));
+
+      // نفت‌کش (محافظت/حمله)
+      if(d.trade){
+        rows += rcRow('نفت‌کش',
+          '<div class="chips">' +
+            '<span class="chip">🛢️ <b>' + fmtNum(d.trade.amount) + '</b> بشکه</span>' +
+            '<span class="chip">' + escH(d.trade.buyer) + ' <span class="chip-sub">خریدار</span></span>' +
+            '<span class="chip">' + escH(d.trade.seller) + ' <span class="chip-sub">فروشنده</span></span>' +
+          '</div>');
+      }
+
+      // متن‌های نوشته‌شده توسط بازیکن
+      if(d.role) rows += rcNote('📜 رول بازیکن', d.role, 'role');
+      if(d.extra && d.extra.text) rows += rcNote('📋 ' + escH(d.extra.label || 'توضیح'), d.extra.text, 'role');
+      if(d.notes) rows += rcNote('📝 توضیحات تکمیلی بازیکن', d.notes);
+      if(d.legacy && d.raw) rows += rcNote('📄 خلاصه‌ی ارسالی', d.raw, 'plain');
+
+      // تلفات
+      let lossHtml = '';
+      if(o.status === 'completed' && (o.attackerLosses || o.defenderLosses)){
+        const lossChips = arr => {
+          const l = (arr || []).filter(x => x.loss > 0);
+          return l.length
+            ? '<div class="chips">' + l.map(x => '<span class="chip chip-loss">' + escH(x.name) + ' <b>×' + fmtNum(x.loss) + '</b></span>').join('') + '</div>'
+            : '<span class="rc-muted">بدون تلفات</span>';
+        };
+        lossHtml = '<div class="rc-losses">' +
+          rcRow('تلفات مهاجم', lossChips(o.attackerLosses)) +
+          rcRow('تلفات مدافع', lossChips(o.defenderLosses)) +
+        '</div>';
+      }
+
+      return '<div class="req-card rc st-' + st + '">' +
+        '<div class="rc-head">' +
+          '<span class="rc-actor">' + escH(o.flag) + ' ' + escH(o.countryName) + breakerBadgeByName(o.countryName) + '</span>' +
+          '<span class="rc-type">' + escH(o.icon) + ' ' + escH(o.typeLabel) + '</span>' +
+          '<span class="rc-time">' + utcTime(o.createdAt) + '</span>' +
+        '</div>' +
+        rows + lossHtml +
+        '<div class="rc-actions">' + actions + '</div>' +
+      '</div>';
+    }).join('');
+
+    box.querySelectorAll('[data-approve]').forEach(btn => {
+      btn.addEventListener('click', () => approveOperation(btn.dataset.approve));
+    });
+    box.querySelectorAll('[data-reject]').forEach(btn => {
+      btn.addEventListener('click', () => rejectOperation(btn.dataset.reject));
+    });
+    box.querySelectorAll('[data-finish]').forEach(btn => {
+      btn.addEventListener('click', () => openFinishPanel(btn.dataset.finish));
+    });
+  }
+
+  // pending → in_progress: فقط زمان‌بندی بازگشت لانچر (نیرو از قبل هنگام ارسال کسر شده است)
+  async function approveOperation(opId){
+    const op = allOps.find(o => o.id === opId);
+    if(!op) return;
+    try{
+      if(op.typeKey === 'protect'){
+        await db.runTransaction(async (tx) => {
+          const opRef = db.collection('operations').doc(opId);
+          const opSnap = await tx.get(opRef);
+          if(!opSnap.exists || opSnap.data().status !== 'pending') throw new Error('این درخواست دیگر در دسترس نیست.');
+          tx.set(db.collection('garrisons').doc(), {
+            fromId: op.countryId,
+            fromName: op.countryName,
+            fromFlag: op.flag,
+            toId: op.targetId,
+            toName: op.target,
+            toFlag: op.targetFlag,
+            units: op.unitsUsed || [],
+            createdAt: Date.now()
+          });
+          tx.update(opRef, { status:'completed' });
+        });
+        logActivity('✅', 'اعزام نیروی محافظ ' + op.flag + ' ' + op.countryName + ' به ' + op.target + ' تأیید و مستقر شد.');
+        return;
+      }
+
+      if(op.typeKey === 'recall_garrison'){
+        await db.runTransaction(async (tx) => {
+          const opRef = db.collection('operations').doc(opId);
+          const garrisonRef = db.collection('garrisons').doc(op.garrisonId);
+          const countryRef = db.collection('countries').doc(op.countryId);
+          const opSnap = await tx.get(opRef);
+          const garrisonSnap = await tx.get(garrisonRef);
+          const countrySnap = await tx.get(countryRef);
+          if(!opSnap.exists || opSnap.data().status !== 'pending') throw new Error('این درخواست دیگر در دسترس نیست.');
+          if(!countrySnap.exists) throw new Error('این کشور دیگر وجود ندارد.');
+
+          if(garrisonSnap.exists){
+            const gData = garrisonSnap.data();
+            const cData = countrySnap.data();
+            const assets = cData.assets || { military:{}, infra:{} };
+            if(!assets.military) assets.military = {};
+            (gData.units || []).forEach(u => {
+              if(!assets.military[u.catKey]) assets.military[u.catKey] = {};
+              assets.military[u.catKey][u.name] = (assets.military[u.catKey][u.name] || 0) + u.qty;
+            });
+            tx.update(countryRef, { assets });
+            tx.delete(garrisonRef);
+          }
+          tx.update(opRef, { status:'completed' });
+        });
+        logActivity('✅', 'بازگرداندن نیروی محافظ ' + op.flag + ' ' + op.countryName + ' از ' + op.target + ' تأیید و اجرا شد.');
+        return;
+      }
+
+      const countryRef = db.collection('countries').doc(op.countryId);
+      await db.runTransaction(async (tx) => {
+        const snap = await tx.get(countryRef);
+        if(!snap.exists) throw new Error('این کشور دیگر وجود ندارد.');
+        const data = snap.data();
+        const pending = data.pendingLauncherReturns || [];
+
+        (op.unitsUsed || []).forEach(u => {
+          if(u.returnAfterMs){
+            pending.push({ catKey:u.catKey, name:u.name, qty:u.qty, returnAt: Date.now() + u.returnAfterMs });
+          }
+        });
+
+        tx.update(countryRef, { pendingLauncherReturns: pending });
+        tx.update(db.collection('operations').doc(opId), { status:'in_progress' });
+      });
+      logActivity('✅', 'عملیات «' + op.typeLabel + '» ' + op.flag + ' ' + op.countryName + ' تأیید و آغاز شد.');
+      if(['air', 'navy', 'ground', 'missile', 'raid'].indexOf(op.typeKey) >= 0){
+        await handlePactsOnHostile(op.countryId, opVictimIds(op), opId);
+      }
+    }catch(err){
+      console.error(err);
+      alert('خطا در تأیید عملیات: ' + err.message);
+    }
+  }
+
+  // pending → rejected: بازگرداندن کامل نیروهایی که هنگام ارسال کسر شده بودند
+  // (برای درخواست بازگرداندن نیروی محافظ، چیزی کسر نشده بود، پس چیزی هم برنمی‌گردد)
+  async function rejectOperation(opId){
+    const op = allOps.find(o => o.id === opId);
+    if(!op) return;
+    try{
+      if(op.typeKey === 'recall_garrison'){
+        await db.collection('operations').doc(opId).update({ status:'rejected' });
+        logActivity('❌', 'درخواست بازگرداندن نیروی محافظ ' + op.flag + ' ' + op.countryName + ' رد شد؛ نیروها همچنان در ' + op.target + ' مستقرند.');
+        return;
+      }
+
+      const countryRef = db.collection('countries').doc(op.countryId);
+      await db.runTransaction(async (tx) => {
+        const snap = await tx.get(countryRef);
+        if(!snap.exists) throw new Error('این کشور دیگر وجود ندارد.');
+        const data = snap.data();
+        const assets = data.assets || { military:{}, infra:{} };
+        if(!assets.military) assets.military = {};
+
+        (op.unitsUsed || []).forEach(u => {
+          if(!assets.military[u.catKey]) assets.military[u.catKey] = {};
+          const current = assets.military[u.catKey][u.name] || 0;
+          assets.military[u.catKey][u.name] = current + u.qty;
+        });
+
+        tx.update(countryRef, { assets: assets });
+        tx.update(db.collection('operations').doc(opId), { status:'rejected' });
+      });
+      logActivity('❌', 'عملیات «' + op.typeLabel + '» ' + op.flag + ' ' + op.countryName + ' رد و نیروها بازگردانده شدند.');
+    }catch(err){
+      console.error(err);
+      alert('خطا در رد عملیات: ' + err.message);
+    }
+  }
+
+  // in_progress → completed: باز کردن پنل ثبت تلفات دو طرف
+  async function openFinishPanel(opId){
+    const existing = document.getElementById('finish-panel-' + opId);
+    if(existing){ existing.remove(); return; }
+
+    const op = allOps.find(o => o.id === opId);
+    if(!op) return;
+
+    const btn = document.querySelector('[data-finish="' + opId + '"]');
+    const cardEl = btn ? btn.closest('.req-card') : null;
+    if(!cardEl) return;
+
+    let defenderId = null;
+    let defenderMilitary = {};
+    try{
+      const q = await db.collection('countries').where('name', '==', op.target).limit(1).get();
+      if(!q.empty){
+        defenderId = q.docs[0].id;
+        const dData = q.docs[0].data();
+        defenderMilitary = (dData.assets && dData.assets.military) || {};
+      }
+    }catch(err){ console.error(err); }
+
+    const attackerUnits = (op.unitsUsed || []).filter(u => !u.returnAfterMs);
+
+    let html = '<div style="font-size:12.5px; color:var(--amber); margin-bottom:8px;">تلفات نیروهای اعزامی (مهاجم — ' + op.countryName + ')</div>';
+    if(attackerUnits.length === 0){
+      html += '<div class="empty-note">نیرویی برای این عملیات ثبت نشده است.</div>';
+    }
+    attackerUnits.forEach((u, idx) => {
+      html += '<div class="asset-row"><span class="aname">' + u.name + ' (اعزام‌شده: ' + u.qty + ')</span><input type="number" min="0" max="' + u.qty + '" value="0" id="loss-attacker-' + opId + '-' + idx + '"></div>';
+    });
+
+    html += '<div style="font-size:12.5px; color:var(--red); margin:14px 0 8px;">تلفات نیروهای مدافع (' + (op.target || '—') + ')</div>';
+    let anyDefenderUnit = false;
+    Object.keys(shopData).forEach(catKey => {
+      const catAssets = defenderMilitary[catKey] || {};
+      shopData[catKey].items.forEach(item => {
+        const owned = catAssets[item.name] || 0;
+        if(owned > 0){
+          anyDefenderUnit = true;
+          const cbId = 'loss-defender-' + opId + '-' + catKey + '-' + encodeURIComponent(item.name);
+          html += '<div class="asset-row"><span class="aname">' + item.name + ' (موجود: ' + owned + ')</span><input type="number" min="0" max="' + owned + '" value="0" id="' + cbId + '"></div>';
+        }
+      });
+    });
+    if(!anyDefenderUnit){
+      html += '<div class="empty-note">کشور مدافع در حال حاضر دارایی نظامی ثبت‌شده‌ای ندارد.</div>';
+    }
+
+    html += '<button class="primary small" data-submit-finish="' + opId + '" style="margin-top:12px;">ثبت تلفات و پایان عملیات</button>' +
+      '<div class="msg" id="finishMsg-' + opId + '"></div>';
+
+    const panel = document.createElement('div');
+    panel.id = 'finish-panel-' + opId;
+    panel.style.cssText = 'margin-top:12px; padding:12px; border:1px solid var(--panel-border); border-radius:2px; background:rgba(255,255,255,0.02);';
+    panel.innerHTML = html;
+    cardEl.appendChild(panel);
+
+    panel.querySelector('[data-submit-finish]').addEventListener('click', () => submitFinish(opId, defenderId, attackerUnits));
+  }
+
+  async function submitFinish(opId, defenderId, attackerUnits){
+    const op = allOps.find(o => o.id === opId);
+    const msg = document.getElementById('finishMsg-' + opId);
+    if(!op) return;
+
+    const attackerLosses = attackerUnits.map((u, idx) => {
+      const el = document.getElementById('loss-attacker-' + opId + '-' + idx);
+      const loss = Math.max(0, Math.min(u.qty, Number(el ? el.value : 0) || 0));
+      return { catKey:u.catKey, name:u.name, qty:u.qty, loss };
+    });
+
+    const defenderLosses = [];
+    if(defenderId){
+      Object.keys(shopData).forEach(catKey => {
+        shopData[catKey].items.forEach(item => {
+          const elId = 'loss-defender-' + opId + '-' + catKey + '-' + encodeURIComponent(item.name);
+          const el = document.getElementById(elId);
+          if(el){
+            const loss = Math.max(0, Number(el.value) || 0);
+            if(loss > 0) defenderLosses.push({ catKey, name:item.name, loss });
+          }
+        });
+      });
+    }
+
+    try{
+      await db.runTransaction(async (tx) => {
+        const attackerRef = db.collection('countries').doc(op.countryId);
+        const attackerSnap = await tx.get(attackerRef);
+        if(!attackerSnap.exists) throw new Error('کشور مهاجم دیگر وجود ندارد.');
+        const attackerData = attackerSnap.data();
+        const attackerAssets = attackerData.assets || { military:{}, infra:{} };
+        if(!attackerAssets.military) attackerAssets.military = {};
+
+        attackerLosses.forEach(u => {
+          const survivors = Math.max(0, u.qty - u.loss);
+          if(survivors > 0){
+            if(!attackerAssets.military[u.catKey]) attackerAssets.military[u.catKey] = {};
+            const current = attackerAssets.military[u.catKey][u.name] || 0;
+            attackerAssets.military[u.catKey][u.name] = current + survivors;
+          }
+        });
+
+        let defenderRef = null, defenderAssets = null;
+        if(defenderId){
+          defenderRef = db.collection('countries').doc(defenderId);
+          const defenderSnap = await tx.get(defenderRef);
+          if(defenderSnap.exists){
+            const defenderData = defenderSnap.data();
+            defenderAssets = defenderData.assets || { military:{}, infra:{} };
+            if(!defenderAssets.military) defenderAssets.military = {};
+            defenderLosses.forEach(u => {
+              if(!defenderAssets.military[u.catKey]) defenderAssets.military[u.catKey] = {};
+              const current = defenderAssets.military[u.catKey][u.name] || 0;
+              defenderAssets.military[u.catKey][u.name] = Math.max(0, current - u.loss);
+            });
+          }
+        }
+
+        tx.update(attackerRef, { assets: attackerAssets });
+        if(defenderRef && defenderAssets){
+          tx.update(defenderRef, { assets: defenderAssets });
+        }
+        tx.update(db.collection('operations').doc(opId), {
+          status: 'completed',
+          attackerLosses: attackerLosses,
+          defenderLosses: defenderLosses
+        });
+      });
+
+      logActivity('🏁', 'عملیات «' + op.typeLabel + '» ' + op.flag + ' ' + op.countryName + ' با ثبت تلفات پایان یافت.');
+      const panel = document.getElementById('finish-panel-' + opId);
+      if(panel) panel.remove();
+    }catch(err){
+      console.error(err);
+      if(msg){
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'خطا در ثبت تلفات: ' + err.message;
+      }
+    }
+  }
+
+  /* ============ تجارت و نفت‌کش‌ها ============ */
+  let allTrades = [];
+  const TRADE_STATUS_LABEL = {
+    pending: 'در انتظار پاسخ فروشنده',
+    awaiting_admin: 'در انتظار تأیید مدیر بازی',
+    in_progress: '🚢 در حال انجام',
+    completed: '✅ با موفقیت انجام شد',
+    diverted: '🏴‍☠️ ربوده شد',
+    destroyed: '💥 نابود شد',
+    rejected: 'ردشده'
+  };
+
+  function subscribeTrades(){
+    db.collection('trades').orderBy('createdAt', 'desc').limit(200).onSnapshot(snap => {
+      allTrades = snap.docs.map(d => Object.assign({ id:d.id }, d.data()));
+      renderTrades();
+    });
+  }
+
+  function renderTrades(){
+    const box = document.getElementById('tradesList');
+    if(allTrades.length === 0){
+      box.innerHTML = '<div class="empty-note">هنوز پیشنهاد تجاری‌ای ثبت نشده است.</div>';
+      return;
+    }
+    box.innerHTML = allTrades.slice().sort((a,b)=>b.createdAt-a.createdAt).map(o => {
+      const st = o.status || 'pending';
+      let actions = '<span class="badge ' + st + '">' + (TRADE_STATUS_LABEL[st] || st) + '</span>';
+
+      if(st === 'awaiting_admin'){
+        actions = '<div class="req-actions">' +
+          '<button class="small" data-approve-trade="' + o.id + '">✅ تأیید نهایی (نفت‌کش راه بیفتد)</button>' +
+          '<button class="small danger" data-reject-trade="' + o.id + '">❌ رد</button>' +
+          '</div>';
+      }else if(st === 'in_progress'){
+        actions = '<span class="badge in_progress">🚢 در حال انجام</span>' +
+          '<div class="req-actions" style="margin-top:8px; flex-wrap:wrap;">' +
+            '<select id="divert-target-' + o.id + '" style="width:auto; min-width:150px;">' +
+              allCountries.filter(c => c.id !== o.fromId && c.id !== o.toId && !c.conquered).map(c => '<option value="' + c.id + '">' + c.flag + ' ' + c.name + breakerText(c) + '</option>').join('') +
+            '</select>' +
+            '<button class="small" data-divert="' + o.id + '">🏴‍☠️ انتقال نفت به این کشور</button>' +
+            '<button class="small danger" data-destroy="' + o.id + '">💥 نابودی نفت‌کش</button>' +
+            '<button class="small primary" data-deliver="' + o.id + '">✅ با موفقیت انجام شد</button>' +
+          '</div>';
+      }
+
+      let rows = '';
+      rows += rcRow('مبلغ معامله',
+        '<div class="chips">' +
+          '<span class="chip">🛢️ <b>' + fmtNum(o.amount) + '</b> بشکه</span>' +
+          '<span class="chip">🪙 <b>' + fmtNum(o.price) + '</b> / بشکه</span>' +
+          '<span class="chip chip-money">🧾 جمع کل: 🪙 <b>' + fmtNum(o.total) + '</b></span>' +
+        '</div>');
+
+      // بررسی موجودی طرفین (فقط تا قبل از شروع نفت‌کش)
+      if(st === 'pending' || st === 'awaiting_admin'){
+        const seller = allCountries.find(c => c.id === o.toId);
+        const buyer = allCountries.find(c => c.id === o.fromId);
+        const chips = [];
+        if(seller){
+          const ok = (seller.oil || 0) >= o.amount;
+          chips.push('<span class="chip ' + (ok ? 'chip-ok' : 'chip-bad') + '">' + (ok ? '✅' : '⚠️') + ' نفت فروشنده: <b>' + fmtNum(seller.oil || 0) + '</b></span>');
+        }
+        if(buyer){
+          const ok = (buyer.budget || 0) >= o.total;
+          chips.push('<span class="chip ' + (ok ? 'chip-ok' : 'chip-bad') + '">' + (ok ? '✅' : '⚠️') + ' بودجه خریدار: <b>' + fmtNum(buyer.budget || 0) + '</b></span>');
+        }
+        if(chips.length) rows += rcRow('بررسی موجودی', '<div class="chips">' + chips.join('') + '</div>');
+      }
+
+      // عملیات‌های مرتبط با این نفت‌کش (محافظت / حمله)
+      const rel = allOps.filter(x => x.tradeId === o.id);
+      if(rel.length){
+        rows += rcRow('عملیات مرتبط', rel.map(x => {
+          const rs = (x.status === 'approved') ? 'in_progress' : x.status;
+          return '<div class="rc-rel">' + escH(x.icon) + ' ' + escH(x.flag) + ' <b>' + escH(x.countryName) + '</b> — ' + escH(x.typeLabel) +
+            ' <span class="badge ' + rs + '">' + (OP_STATUS_LABEL[x.status] || x.status) + '</span></div>';
+        }).join(''));
+      }
+
+      return '<div class="req-card rc st-' + st + '">' +
+        '<div class="rc-head">' +
+          '<span class="rc-actor">' + escH(o.fromFlag) + ' ' + escH(o.fromName) + breakerBadgeByName(o.fromName) + ' <span class="chip-sub">خریدار</span></span>' +
+          '<span class="rc-arrow">🛢️ ⟵</span>' +
+          '<span class="rc-actor">' + escH(o.toFlag) + ' ' + escH(o.toName) + breakerBadgeByName(o.toName) + ' <span class="chip-sub">فروشنده</span></span>' +
+          '<span class="rc-time">' + utcTime(o.createdAt) + '</span>' +
+        '</div>' +
+        rows +
+        '<div class="rc-actions">' + actions + '</div>' +
+      '</div>';
+    }).join('');
+
+    box.querySelectorAll('[data-approve-trade]').forEach(btn => btn.addEventListener('click', () => approveTrade(btn.dataset.approveTrade)));
+    box.querySelectorAll('[data-reject-trade]').forEach(btn => btn.addEventListener('click', () => rejectTrade(btn.dataset.rejectTrade)));
+    box.querySelectorAll('[data-divert]').forEach(btn => btn.addEventListener('click', () => divertTrade(btn.dataset.divert)));
+    box.querySelectorAll('[data-destroy]').forEach(btn => btn.addEventListener('click', () => destroyTrade(btn.dataset.destroy)));
+    box.querySelectorAll('[data-deliver]').forEach(btn => btn.addEventListener('click', () => deliverTrade(btn.dataset.deliver)));
+  }
+
+  // awaiting_admin → in_progress: نفت از فروشنده کسر می‌شود، پول هنوز جابه‌جا نمی‌شود
+  async function approveTrade(tradeId){
+    const trade = allTrades.find(t => t.id === tradeId);
+    if(!trade) return;
+    try{
+      await db.runTransaction(async (tx) => {
+        const sellerRef = db.collection('countries').doc(trade.toId);
+        const sellerSnap = await tx.get(sellerRef);
+        if(!sellerSnap.exists) throw new Error('کشور فروشنده دیگر وجود ندارد.');
+        const sellerData = sellerSnap.data();
+        if((sellerData.oil || 0) < trade.amount) throw new Error('فروشنده دیگر نفت کافی برای این معامله ندارد.');
+
+        tx.update(sellerRef, { oil: sellerData.oil - trade.amount });
+        tx.update(db.collection('trades').doc(tradeId), { status:'in_progress' });
+      });
+      logActivity('🚢', 'نفت‌کش ' + trade.toFlag + ' ' + trade.toName + ' ← ' + trade.fromFlag + ' ' + trade.fromName + ' راه افتاد.');
+    }catch(err){
+      console.error(err);
+      alert('خطا در تأیید معامله: ' + err.message);
+    }
+  }
+
+  async function rejectTrade(tradeId){
+    const trade = allTrades.find(t => t.id === tradeId);
+    try{
+      await db.collection('trades').doc(tradeId).update({ status:'rejected' });
+      if(trade) logActivity('❌', 'معامله ' + trade.fromFlag + ' ' + trade.fromName + ' ← ' + trade.toFlag + ' ' + trade.toName + ' رد شد.');
+    }catch(err){
+      console.error(err);
+      alert('خطا در رد معامله: ' + err.message);
+    }
+  }
+
+  // in_progress → diverted: نفت به کشور ثالث می‌رود؛ پول خریدار دست‌نخورده باقی می‌ماند
+  async function divertTrade(tradeId){
+    const trade = allTrades.find(t => t.id === tradeId);
+    if(!trade) return;
+    const targetSel = document.getElementById('divert-target-' + tradeId);
+    const targetId = targetSel ? targetSel.value : null;
+    if(!targetId){ alert('یک کشور برای انتقال نفت انتخاب کنید.'); return; }
+    if(!confirm('نفت این نفت‌کش (' + fmtNum(trade.amount) + ' بشکه) به کشور انتخاب‌شده منتقل می‌شود و معامله اصلی لغو می‌گردد. ادامه می‌دهید؟')) return;
+
+    try{
+      let targetName = '';
+      await db.runTransaction(async (tx) => {
+        const targetRef = db.collection('countries').doc(targetId);
+        const targetSnap = await tx.get(targetRef);
+        if(!targetSnap.exists) throw new Error('کشور مقصد یافت نشد.');
+        const targetData = targetSnap.data();
+        targetName = targetData.flag + ' ' + targetData.name;
+
+        tx.update(targetRef, { oil: (targetData.oil || 0) + trade.amount });
+        tx.update(db.collection('trades').doc(tradeId), { status:'diverted' });
+      });
+      logActivity('🏴‍☠️', 'نفت‌کش ' + trade.toFlag + ' ' + trade.toName + ' ← ' + trade.fromFlag + ' ' + trade.fromName + ' ربوده و به ' + targetName + ' منتقل شد.');
+    }catch(err){
+      console.error(err);
+      alert('خطا در انتقال نفت: ' + err.message);
+    }
+  }
+
+  // in_progress → destroyed: نفت به‌کلی از بین می‌رود
+  async function destroyTrade(tradeId){
+    const trade = allTrades.find(t => t.id === tradeId);
+    if(!trade) return;
+    if(!confirm('نفت‌کش حامل ' + fmtNum(trade.amount) + ' بشکه نابود می‌شود و این نفت برای همیشه از بین می‌رود. ادامه می‌دهید؟')) return;
+
+    try{
+      await db.collection('trades').doc(tradeId).update({ status:'destroyed' });
+      logActivity('💥', 'نفت‌کش ' + trade.toFlag + ' ' + trade.toName + ' ← ' + trade.fromFlag + ' ' + trade.fromName + ' نابود شد.');
+    }catch(err){
+      console.error(err);
+      alert('خطا در ثبت نابودی نفت‌کش: ' + err.message);
+    }
+  }
+
+  // in_progress → completed: نفت به خریدار و پول به فروشنده می‌رسد
+  async function deliverTrade(tradeId){
+    const trade = allTrades.find(t => t.id === tradeId);
+    if(!trade) return;
+
+    try{
+      await db.runTransaction(async (tx) => {
+        const buyerRef = db.collection('countries').doc(trade.fromId);
+        const sellerRef = db.collection('countries').doc(trade.toId);
+        const buyerSnap = await tx.get(buyerRef);
+        const sellerSnap = await tx.get(sellerRef);
+        if(!buyerSnap.exists || !sellerSnap.exists) throw new Error('یکی از طرفین این معامله دیگر وجود ندارد.');
+
+        const buyerData = buyerSnap.data();
+        const sellerData = sellerSnap.data();
+
+        if((buyerData.budget || 0) < trade.total){
+          throw new Error('بودجه خریدار دیگر کافی نیست (نیاز: ' + fmtNum(trade.total) + '، موجودی: ' + fmtNum(buyerData.budget || 0) + '). معامله لغو یا اصلاح شود.');
+        }
+
+        tx.update(buyerRef, { budget: (buyerData.budget || 0) - trade.total, oil: (buyerData.oil || 0) + trade.amount });
+        tx.update(sellerRef, { budget: (sellerData.budget || 0) + trade.total });
+        tx.update(db.collection('trades').doc(tradeId), { status:'completed' });
+      });
+      logActivity('✅', 'نفت‌کش ' + trade.toFlag + ' ' + trade.toName + ' ← ' + trade.fromFlag + ' ' + trade.fromName + ' با موفقیت تحویل داده شد.');
+    }catch(err){
+      console.error(err);
+      alert('خطا در ثبت تحویل موفق: ' + err.message);
+    }
+  }
+
+  /* ============ نیروهای محافظ (کشور دوست) ============ */
+  let allGarrisons = [];
+
+  function subscribeGarrisons(){
+    db.collection('garrisons').onSnapshot(snap => {
+      allGarrisons = snap.docs.map(d => Object.assign({ id:d.id }, d.data()));
+      renderGarrisons();
+      renderForcesView();
+    });
+  }
+
+  /* ---- مشاهده نیروها (فقط نمایشی) ---- */
+  function computeCombinedForces(country){
+    const combined = {};
+    const ownMilitary = (country.assets && country.assets.military) || {};
+
+    Object.keys(shopData).forEach(catKey => {
+      if(!shopData[catKey].items) return;
+      combined[catKey] = {};
+      shopData[catKey].items.forEach(item => {
+        const own = (ownMilitary[catKey] && ownMilitary[catKey][item.name]) || 0;
+        combined[catKey][item.name] = { own, garrison: 0, total: own };
+      });
+    });
+
+    allGarrisons.filter(g => g.toId === country.id).forEach(g => {
+      (g.units || []).forEach(u => {
+        if(!combined[u.catKey]) combined[u.catKey] = {};
+        if(!combined[u.catKey][u.name]) combined[u.catKey][u.name] = { own: 0, garrison: 0, total: 0 };
+        combined[u.catKey][u.name].garrison += u.qty;
+        combined[u.catKey][u.name].total += u.qty;
+      });
+    });
+
+    return combined;
+  }
+
+  function renderForcesView(){
+    const box = document.getElementById('forcesList');
+    if(!box) return;
+
+    const searchInput = document.getElementById('forcesSearch');
+    const query = ((searchInput && searchInput.value) || '').trim().toLowerCase();
+
+    let list = allCountries.slice().sort((a,b) => (a.name||'').localeCompare(b.name||'', 'fa'));
+    if(query){
+      list = list.filter(c => (c.name||'').toLowerCase().includes(query));
+    }
+
+    if(list.length === 0){
+      box.innerHTML = '<div class="empty-note">کشوری یافت نشد.</div>';
+      return;
+    }
+
+    const openIds = new Set(
+      Array.from(box.querySelectorAll('.force-card.open')).map(el => el.dataset.forceId)
+    );
+
+    box.innerHTML = list.map(c => {
+      const combined = computeCombinedForces(c);
+      let totalUnits = 0;
+      let bodyHtml = '';
+
+      Object.keys(shopData).forEach(catKey => {
+        if(!shopData[catKey].items) return;
+        const rows = Object.keys(combined[catKey] || {})
+          .map(name => Object.assign({ name }, combined[catKey][name]))
+          .filter(r => r.total > 0);
+        if(rows.length === 0) return;
+
+        rows.forEach(r => { totalUnits += r.total; });
+
+        bodyHtml += '<div class="force-cat-title">' + shopData[catKey].label + '</div>';
+        bodyHtml += '<div class="force-unit-grid">' +
+          rows.map(r => {
+            const qtyText = r.garrison > 0
+              ? fmtNum(r.total) + ' <span class="garrison-part">(خود ' + fmtNum(r.own) + ' + مستقر ' + fmtNum(r.garrison) + ')</span>'
+              : fmtNum(r.total);
+            return '<div class="force-unit-row"><span class="force-unit-name">' + r.name + '</span><span class="force-unit-qty">' + qtyText + '</span></div>';
+          }).join('') +
+        '</div>';
+      });
+
+      if(!bodyHtml){
+        bodyHtml = '<div class="force-empty-note">این کشور در حال حاضر هیچ نیروی نظامی‌ای ندارد.</div>';
+      }
+
+      const isOpen = openIds.has(c.id);
+      return '<div class="force-card' + (isOpen ? ' open' : '') + '" data-force-id="' + c.id + '">' +
+        '<div class="force-card-head" data-force-toggle="' + c.id + '">' +
+          '<div class="force-card-title"><span class="force-card-flag">' + (c.flag||'') + '</span>' + (c.name||'بدون‌نام') + '</div>' +
+          '<div style="display:flex; align-items:center; gap:10px;">' +
+            '<span class="force-card-total">مجموع واحدها: ' + fmtNum(totalUnits) + '</span>' +
+            '<span class="force-card-chevron">▶</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="force-card-body">' + bodyHtml + '</div>' +
+      '</div>';
+    }).join('');
+
+    box.querySelectorAll('[data-force-toggle]').forEach(head => {
+      head.addEventListener('click', () => {
+        head.closest('.force-card').classList.toggle('open');
+      });
+    });
+  }
+
+  const forcesSearchEl = document.getElementById('forcesSearch');
+  if(forcesSearchEl){
+    forcesSearchEl.addEventListener('input', renderForcesView);
+  }
+
+  function renderGarrisons(){
+    const box = document.getElementById('garrisonsList');
+    if(!box) return;
+    if(allGarrisons.length === 0){
+      box.innerHTML = '<div class="empty-note">در حال حاضر هیچ کشوری نیرویی برای محافظت از کشور دیگری اعزام نکرده است.</div>';
+      return;
+    }
+    box.innerHTML = allGarrisons.slice().sort((a,b)=>b.createdAt-a.createdAt).map(g => {
+      let rows = rcRow('نیروهای مستقر', unitChips(g.units));
+      if(g.notes) rows += rcNote('📝 توضیحات بازیکن', g.notes);
+      return '<div class="req-card rc st-approved">' +
+        '<div class="rc-head">' +
+          '<span class="rc-actor">' + escH(g.fromFlag) + ' ' + escH(g.fromName) + breakerBadgeByName(g.fromName) + '</span>' +
+          '<span class="rc-arrow">🤝 ⟵ مستقر در</span>' +
+          '<span class="rc-actor">' + escH(g.toFlag) + ' ' + escH(g.toName) + breakerBadgeByName(g.toName) + '</span>' +
+          '<span class="rc-time">' + utcTime(g.createdAt) + '</span>' +
+        '</div>' +
+        rows +
+        '<div class="rc-actions"><button class="small danger" data-force-recall="' + g.id + '">بازگرداندن اجباری</button></div>' +
+      '</div>';
+    }).join('');
+
+    box.querySelectorAll('[data-force-recall]').forEach(btn => {
+      btn.addEventListener('click', () => forceRecallGarrison(btn.dataset.forceRecall));
+    });
+  }
+
+  async function forceRecallGarrison(garrisonId){
+    const g = allGarrisons.find(x => x.id === garrisonId);
+    if(!g) return;
+    if(!confirm('نیروهای ' + g.fromName + ' مستقر در ' + g.toName + ' به‌صورت اجباری به کشور خودشان بازگردانده می‌شوند. ادامه می‌دهید؟')) return;
+
+    try{
+      await db.runTransaction(async (tx) => {
+        const fromRef = db.collection('countries').doc(g.fromId);
+        const fromSnap = await tx.get(fromRef);
+        if(!fromSnap.exists) throw new Error('کشور مبدأ دیگر وجود ندارد.');
+        const fromData = fromSnap.data();
+        const assets = fromData.assets || { military:{}, infra:{} };
+        if(!assets.military) assets.military = {};
+
+        (g.units || []).forEach(u => {
+          if(!assets.military[u.catKey]) assets.military[u.catKey] = {};
+          const current = assets.military[u.catKey][u.name] || 0;
+          assets.military[u.catKey][u.name] = current + u.qty;
+        });
+
+        tx.update(fromRef, { assets });
+        tx.delete(db.collection('garrisons').doc(garrisonId));
+      });
+      logActivity('🏳️', 'مدیر بازی نیروهای ' + g.fromFlag + ' ' + g.fromName + ' مستقر در ' + g.toFlag + ' ' + g.toName + ' را به‌صورت اجباری بازگرداند.');
+    }catch(err){
+      console.error(err);
+      alert('خطا در بازگرداندن نیرو: ' + err.message);
+    }
+  }
+
+  /* ============ انتقالات (پول و نیرو بین کشورها) ============ */
+  let allTransfers = [];
+  const TRANSFER_STATUS_LABEL = { pending:'در انتظار تأیید', approved:'✅ تأیید و انجام شد', rejected:'❌ ردشده' };
+
+  function subscribeTransfers(){
+    db.collection('transfers').orderBy('createdAt', 'desc').limit(150).onSnapshot(snap => {
+      allTransfers = snap.docs.map(d => Object.assign({ id:d.id }, d.data()));
+      renderTransfers();
+    });
+  }
+
+  function renderTransfers(){
+    const box = document.getElementById('transfersList');
+    if(!box) return;
+    if(allTransfers.length === 0){
+      box.innerHTML = '<div class="empty-note">هنوز درخواست انتقالی ثبت نشده است.</div>';
+      return;
+    }
+    box.innerHTML = allTransfers.slice().sort((a,b) => b.createdAt - a.createdAt).map(t => {
+      const isMoney = t.type === 'money';
+
+      let actions = '<span class="badge ' + (t.status === 'approved' ? 'approved' : t.status) + '">' + (TRANSFER_STATUS_LABEL[t.status] || t.status) + '</span>';
+      if(t.status === 'pending'){
+        actions = '<div class="req-actions">' +
+          '<button class="small" data-approve-transfer="' + t.id + '">✅ تأیید و انجام</button>' +
+          '<button class="small danger" data-reject-transfer="' + t.id + '">❌ رد</button>' +
+          '</div>';
+      }
+
+      let rows = rcRow('نوع انتقال', isMoney ? '💰 انتقال پول' : '🪖 انتقال نیرو');
+      rows += rcRow('محتوا', isMoney
+        ? '<div class="chips"><span class="chip chip-money">🪙 <b>' + fmtNum(t.amount) + '</b> سکه</span></div>'
+        : unitChips(t.units));
+      rows += rcNote('💬 دلیل انتقال (نوشته‌ی بازیکن)', t.reason || '—', 'role');
+
+      return '<div class="req-card rc st-' + t.status + '">' +
+        '<div class="rc-head">' +
+          '<span class="rc-actor">' + escH(t.fromFlag) + ' ' + escH(t.fromName) + breakerBadgeByName(t.fromName) + '</span>' +
+          '<span class="rc-arrow">🔁 ⟵</span>' +
+          '<span class="rc-actor">' + escH(t.toFlag) + ' ' + escH(t.toName) + breakerBadgeByName(t.toName) + '</span>' +
+          '<span class="rc-time">' + utcTime(t.createdAt) + '</span>' +
+        '</div>' +
+        rows +
+        '<div class="rc-actions">' + actions + '</div>' +
+      '</div>';
+    }).join('');
+
+    box.querySelectorAll('[data-approve-transfer]').forEach(btn => btn.addEventListener('click', () => approveTransfer(btn.dataset.approveTransfer)));
+    box.querySelectorAll('[data-reject-transfer]').forEach(btn => btn.addEventListener('click', () => rejectTransfer(btn.dataset.rejectTransfer)));
+  }
+
+  async function approveTransfer(transferId){
+    const t = allTransfers.find(x => x.id === transferId);
+    if(!t) return;
+    try{
+      await db.runTransaction(async (tx) => {
+        const fromRef = db.collection('countries').doc(t.fromId);
+        const toRef = db.collection('countries').doc(t.toId);
+        const fromSnap = await tx.get(fromRef);
+        const toSnap = await tx.get(toRef);
+        if(!fromSnap.exists || !toSnap.exists) throw new Error('یکی از طرفین این انتقال دیگر وجود ندارد.');
+
+        const fromData = fromSnap.data();
+        const toData = toSnap.data();
+
+        if(t.type === 'money'){
+          if((fromData.budget || 0) < t.amount) throw new Error('کشور مبدأ دیگر بودجه کافی برای این انتقال ندارد.');
+          tx.update(fromRef, { budget: fromData.budget - t.amount });
+          tx.update(toRef, { budget: (toData.budget || 0) + t.amount });
+        }else{
+          const fromAssets = fromData.assets || { military:{}, infra:{} };
+          const toAssets = toData.assets || { military:{}, infra:{} };
+          if(!fromAssets.military) fromAssets.military = {};
+          if(!toAssets.military) toAssets.military = {};
+
+          (t.units || []).forEach(u => {
+            const owned = (fromAssets.military[u.catKey] && fromAssets.military[u.catKey][u.name]) || 0;
+            if(owned < u.qty) throw new Error('کشور مبدأ دیگر «' + u.name + '» کافی ندارد.');
+          });
+
+          (t.units || []).forEach(u => {
+            fromAssets.military[u.catKey][u.name] -= u.qty;
+            if(!toAssets.military[u.catKey]) toAssets.military[u.catKey] = {};
+            toAssets.military[u.catKey][u.name] = (toAssets.military[u.catKey][u.name] || 0) + u.qty;
+          });
+
+          tx.update(fromRef, { assets: fromAssets });
+          tx.update(toRef, { assets: toAssets });
+        }
+
+        tx.update(db.collection('transfers').doc(transferId), { status:'approved' });
+      });
+      logActivity('✅', 'انتقال ' + (t.type === 'money' ? 'پول' : 'نیرو') + ' از ' + t.fromFlag + ' ' + t.fromName + ' به ' + t.toFlag + ' ' + t.toName + ' تأیید و انجام شد.');
+    }catch(err){
+      console.error(err);
+      alert('خطا در تأیید انتقال: ' + err.message);
+    }
+  }
+
+  async function rejectTransfer(transferId){
+    const t = allTransfers.find(x => x.id === transferId);
+    try{
+      await db.collection('transfers').doc(transferId).update({ status:'rejected' });
+      if(t) logActivity('❌', 'انتقال ' + (t.type === 'money' ? 'پول' : 'نیرو') + ' از ' + t.fromFlag + ' ' + t.fromName + ' به ' + t.toFlag + ' ' + t.toName + ' رد شد.');
+    }catch(err){
+      console.error(err);
+      alert('خطا در رد انتقال: ' + err.message);
+    }
+  }
+
+  /* ============ جنگ سایبری ============ */
+  let allCyberOps = [];
+  const CYBER_STATUS_LABEL = { pending:'در انتظار', completed:'انجام‌شده', rejected:'ردشده' };
+
+  function subscribeCyberOps(){
+    db.collection('cyberOps').orderBy('createdAt', 'desc').limit(200).onSnapshot(snap => {
+      allCyberOps = snap.docs.map(d => Object.assign({ id:d.id }, d.data()));
+      renderCyberOpsAdmin();
+    });
+  }
+
+  function summarizeMilitaryAssets(military){
+    military = military || {};
+    let html = '';
+    let anyFound = false;
+
+    Object.keys(shopData).forEach(catKey => {
+      if(shopData[catKey].isResearch || !shopData[catKey].items) return;
+      const catData = military[catKey] || {};
+      const rows = shopData[catKey].items
+        .map(item => ({ name: item.name, qty: catData[item.name] || 0 }))
+        .filter(r => r.qty > 0);
+      if(rows.length === 0) return;
+
+      anyFound = true;
+      html += '<div class="intel-cat-title">' + shopData[catKey].label + '</div>';
+      html += '<div class="intel-cat-rows">' +
+        rows.map(r => '<span class="intel-item">' + r.name + '<b>× ' + fmtNum(r.qty) + '</b></span>').join('') +
+        '</div>';
+    });
+
+    return anyFound ? html : '<div class="intel-empty">دارایی نظامی قابل توجهی یافت نشد.</div>';
+  }
+
+  // یک واحد تصادفی که مقدار مثبت دارد را از کل دارایی‌های نظامی برمی‌گرداند (برای نفوذ سطح ۱)
+  function pickRandomOwnedItem(military){
+    military = military || {};
+    const pool = [];
+    Object.keys(shopData).forEach(catKey => {
+      if(!shopData[catKey].items) return;
+      const catData = military[catKey] || {};
+      shopData[catKey].items.forEach(item => {
+        const qty = catData[item.name] || 0;
+        if(qty > 0) pool.push({ catKey, name: item.name, qty });
+      });
+    });
+    if(pool.length === 0) return null;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // برای هر دسته نظامی، یک تکه HTML آماده (به همان سبک summarizeMilitaryAssets) می‌سازد
+  function buildCategoryBreakdown(military){
+    military = military || {};
+    return Object.keys(shopData).filter(k => shopData[k].items).map(catKey => {
+      const catData = military[catKey] || {};
+      const rows = shopData[catKey].items
+        .map(item => ({ name: item.name, qty: catData[item.name] || 0 }))
+        .filter(r => r.qty > 0);
+      const hasAny = rows.length > 0;
+      const html = hasAny
+        ? '<div class="intel-cat-title">' + shopData[catKey].label + '</div><div class="intel-cat-rows">' +
+          rows.map(r => '<span class="intel-item">' + r.name + '<b>× ' + fmtNum(r.qty) + '</b></span>').join('') +
+          '</div>'
+        : '';
+      return { catKey, label: shopData[catKey].label, html, hasAny };
+    });
+  }
+
+  function revealTierLabel(tier){
+    if(tier === 'item') return 'واحد منفرد';
+    if(tier === 'category') return 'یک دسته کامل';
+    if(tier === 'half_choice') return 'نیمی از دسته‌ها (انتخابی)';
+    if(tier === 'full') return 'کامل';
+    return tier;
+  }
+
+  function renderCyberOpsAdmin(){
+    const box = document.getElementById('cyberOpsList');
+    if(!box) return;
+    if(allCyberOps.length === 0){
+      box.innerHTML = '<div class="empty-note">هنوز عملیات سایبری‌ای ثبت نشده است.</div>';
+      return;
+    }
+
+    const virusLabel = { A:'کد A (سرقت پول)', B:'کد B (سرقت اطلاعات)', C:'کد C (سرقت بیت‌کوین)' };
+
+    box.innerHTML = allCyberOps.slice().sort((a,b) => b.createdAt - a.createdAt).map(o => {
+      const st = o.status === 'completed' ? 'completed' : o.status;
+      let actions = '<span class="badge ' + (o.status === 'completed' ? 'approved' : o.status) + '">' + (CYBER_STATUS_LABEL[o.status] || o.status) + '</span>';
+      if(o.status === 'pending'){
+        actions = '<div class="req-actions">' +
+          '<button class="small" data-cyber-approve="' + o.id + '">✅ تأیید و اجرای خودکار</button>' +
+          '<button class="small danger" data-cyber-reject="' + o.id + '">❌ رد</button>' +
+          '</div>';
+      }
+
+      let rows = rcRow('مشخصات حمله',
+        '<div class="chips">' +
+          '<span class="chip">🖥️ <b>' + fmtNum(o.hackerCount) + '</b> هکر مهاجم</span>' +
+          '<span class="chip chip-money">' + escH(virusLabel[o.virusType] || '') + '</span>' +
+        '</div>');
+      if(o.status === 'completed' && o.result && o.result.adminSummary){
+        // متن نتیجه توسط خود سیستم ساخته می‌شود و شامل قالب‌بندی HTML است
+        rows += '<div class="rc-note plain"><span class="rc-note-title">📊 نتیجه‌ی عملیات</span>' + o.result.adminSummary + '</div>';
+      }
+
+      return '<div class="req-card rc st-' + st + '">' +
+        '<div class="rc-head">' +
+          '<span class="rc-actor">' + escH(o.attackerFlag) + ' ' + escH(o.attackerName) + breakerBadgeByName(o.attackerName) + '</span>' +
+          '<span class="rc-arrow">⚔️ ⟵</span>' +
+          '<span class="rc-actor">' + escH(o.defenderFlag) + ' ' + escH(o.defenderName) + breakerBadgeByName(o.defenderName) + '</span>' +
+          '<span class="rc-time">' + utcTime(o.createdAt) + '</span>' +
+        '</div>' +
+        rows +
+        '<div class="rc-actions">' + actions + '</div>' +
+      '</div>';
+    }).join('');
+
+    box.querySelectorAll('[data-cyber-approve]').forEach(btn => btn.addEventListener('click', () => approveCyberOp(btn.dataset.cyberApprove)));
+    box.querySelectorAll('[data-cyber-reject]').forEach(btn => btn.addEventListener('click', () => rejectCyberOp(btn.dataset.cyberReject)));
+  }
+
+  async function rejectCyberOp(opId){
+    const op = allCyberOps.find(o => o.id === opId);
+    if(!op) return;
+    try{
+      const virusName = { A:'کد ویروسی A (سرقت پول)', B:'کد ویروسی B (سرقت اطلاعات)', C:'کد ویروسی C (سرقت بیت‌کوین)' }[op.virusType];
+      await db.runTransaction(async (tx) => {
+        const attackerRef = db.collection('countries').doc(op.attackerId);
+        const attackerSnap = await tx.get(attackerRef);
+        if(!attackerSnap.exists) throw new Error('کشور مهاجم دیگر وجود ندارد.');
+        const attackerData = attackerSnap.data();
+        const assets = attackerData.assets || { military:{}, infra:{} };
+        if(!assets.military) assets.military = {};
+        if(!assets.military.cyber) assets.military.cyber = {};
+
+        assets.military.cyber['هکر مهاجم'] = (assets.military.cyber['هکر مهاجم'] || 0) + op.hackerCount;
+        assets.military.cyber[virusName] = (assets.military.cyber[virusName] || 0) + 1;
+
+        tx.update(attackerRef, { assets });
+        tx.update(db.collection('cyberOps').doc(opId), { status:'rejected' });
+      });
+      logActivity('❌', 'حمله سایبری ' + op.attackerFlag + ' ' + op.attackerName + ' علیه ' + op.defenderFlag + ' ' + op.defenderName + ' رد و نیروها بازگردانده شدند.');
+    }catch(err){
+      console.error(err);
+      alert('خطا در رد عملیات سایبری: ' + err.message);
+    }
+  }
+
+  async function approveCyberOp(opId){
+    const op = allCyberOps.find(o => o.id === opId);
+    if(!op) return;
+    try{
+      let activityText = '';
+      await db.runTransaction(async (tx) => {
+        const attackerRef = db.collection('countries').doc(op.attackerId);
+        const defenderRef = db.collection('countries').doc(op.defenderId);
+        const attackerSnap = await tx.get(attackerRef);
+        const defenderSnap = await tx.get(defenderRef);
+        if(!attackerSnap.exists || !defenderSnap.exists) throw new Error('یکی از طرفین این عملیات دیگر وجود ندارد.');
+
+        const attackerData = attackerSnap.data();
+        const defenderData = defenderSnap.data();
+        const defenderAssets = defenderData.assets || { military:{}, infra:{} };
+        if(!defenderAssets.military) defenderAssets.military = {};
+        if(!defenderAssets.military.cyber) defenderAssets.military.cyber = {};
+
+        const oldDefense = Object.assign({ codeA:0, codeB:0, codeC:0 }, defenderData.cyberDefense || {});
+        const newDefense = { codeA: oldDefense.codeA || 0, codeB: oldDefense.codeB || 0, codeC: oldDefense.codeC || 0 };
+        const N = op.hackerCount;
+
+        let attackerBudgetDelta = 0;
+        let defenderBudgetDelta = 0;
+        let attackerBtcDelta = 0;
+        let defenderBtcDelta = 0;
+        let result = {};
+
+        if(op.virusType === 'A'){
+          const Da = newDefense.codeA;
+          const diff = N - Da;
+          if(diff <= 0){
+            newDefense.codeA = Da - N;
+            result = {
+              success:false,
+              attackerMessage:'❌ حمله شکست خورد — تمام هکرهای مهاجم از بین رفتند.',
+              defenderMessage:'🛡️ دفاع سایبری موفق بود؛ ' + fmtNum(N) + ' هکر مدافع کد A از دست دادید.',
+              adminSummary: op.attackerFlag + ' ' + op.attackerName + ' با ' + fmtNum(N) + ' هکر (کد A) به ' + op.defenderFlag + ' ' + op.defenderName + ' حمله کرد → دفاع موفق (مدافع ' + fmtNum(Da) + ' هکر داشت).'
+            };
+          }else{
+            const defenderBudget = defenderData.budget || 0;
+            const wanted = diff * 100000;
+            const stolen = Math.min(wanted, defenderBudget); // نمی‌تواند بیشتر از موجودی واقعی مدافع باشد، بودجه هرگز منفی نمی‌شود
+            newDefense.codeA = 0;
+            attackerBudgetDelta = stolen;
+            defenderBudgetDelta = -stolen;
+            result = {
+              success:true,
+              stolenAmount: stolen,
+              attackerMessage:'✅ حمله موفق — ' + fmtNum(stolen) + ' سکه دزدیده شد (هکرهای شما هم از بین رفتند).',
+              defenderMessage:'⚠️ هک مالی موفق دشمن — ' + fmtNum(stolen) + ' سکه از خزانه شما دزدیده شد و ' + fmtNum(Da) + ' هکر مدافع کد A را از دست دادید.',
+              adminSummary: op.attackerFlag + ' ' + op.attackerName + ' با ' + fmtNum(N) + ' هکر (کد A) به ' + op.defenderFlag + ' ' + op.defenderName + ' حمله کرد → موفق، ' + fmtNum(stolen) + ' سکه سرقت شد.'
+            };
+          }
+        }else if(op.virusType === 'C'){
+          // کد C: هر ۵ هکری که از دفاع کد C عبور کند، ۱ بیت‌کوین می‌دزدد (سقف: موجودی واقعی بیت‌کوین مدافع)
+          const Dc = newDefense.codeC;
+          const defenderBtc = defenderData.btc || 0;
+          const who = op.attackerFlag + ' ' + op.attackerName + ' با ' + fmtNum(N) + ' هکر (کد C) به ' + op.defenderFlag + ' ' + op.defenderName + ' حمله کرد → ';
+          if(N <= Dc){
+            newDefense.codeC = Dc - N;
+            result = {
+              success:false,
+              attackerMessage:'❌ حمله شکست خورد — تمام هکرهای مهاجم از بین رفتند.',
+              defenderMessage:'🛡️ دفاع سایبری موفق بود؛ ' + fmtNum(N) + ' هکر مدافع کد C از دست دادید.',
+              adminSummary: who + 'دفاع موفق (مدافع ' + fmtNum(Dc) + ' هکر داشت).'
+            };
+          }else{
+            const diff = N - Dc;
+            const wanted = Math.floor(diff / 5);
+            const stolenBtc = Math.min(wanted, defenderBtc);
+            newDefense.codeC = 0;
+            attackerBtcDelta = stolenBtc;
+            defenderBtcDelta = -stolenBtc;
+
+            let attackerMessage, defenderMessage, summary;
+            if(stolenBtc > 0){
+              attackerMessage = '✅ حمله موفق — ' + fmtNum(stolenBtc) + ' بیت‌کوین دزدیده شد (هر ۵ هکر باقی‌مانده = ۱ بیت‌کوین؛ هکرهای شما هم از بین رفتند).';
+              defenderMessage = '⚠️ هک بیت‌کوین موفق دشمن — ' + fmtNum(stolenBtc) + ' بیت‌کوین از دارایی شما دزدیده شد و ' + fmtNum(Dc) + ' هکر مدافع کد C را از دست دادید.';
+              summary = who + 'موفق، ' + fmtNum(stolenBtc) + ' بیت‌کوین سرقت شد (' + fmtNum(diff) + ' هکر از دفاع عبور کرد).';
+            }else if(wanted === 0){
+              attackerMessage = '⚠️ دفاع کد C دشمن شکسته شد ولی ' + fmtNum(diff) + ' هکر باقی‌مانده برای دزدیدن حتی یک بیت‌کوین کافی نبود (حداقل ۵ هکر لازم است). هکرهای شما از بین رفتند.';
+              defenderMessage = '🛡️ دشمن دفاع کد C شما را شکست ولی چیزی نتوانست بدزدد؛ ' + fmtNum(Dc) + ' هکر مدافع کد C را از دست دادید.';
+              summary = who + 'دفاع شکسته شد ولی فقط ' + fmtNum(diff) + ' هکر باقی ماند (کمتر از ۵)؛ چیزی دزدیده نشد.';
+            }else{
+              attackerMessage = '⚠️ نفوذ موفق بود ولی دشمن بیت‌کوینی نداشت تا بدزدید. هکرهای شما از بین رفتند.';
+              defenderMessage = '🛡️ دشمن دفاع کد C شما را شکست ولی شما بیت‌کوینی نداشتید؛ ' + fmtNum(Dc) + ' هکر مدافع کد C را از دست دادید.';
+              summary = who + 'دفاع شکسته شد ولی مدافع بیت‌کوینی نداشت؛ چیزی دزدیده نشد.';
+            }
+            result = { success: stolenBtc > 0, stolenBtc, hackersRemaining: diff, attackerMessage, defenderMessage, adminSummary: summary };
+          }
+        }else{
+          const Db = newDefense.codeB;
+          if(N <= Db){
+            newDefense.codeB = Db - N;
+            result = {
+              success:false,
+              attackerMessage:'❌ حمله شکست خورد — تمام هکرهای مهاجم از بین رفتند.',
+              defenderMessage:'🛡️ دفاع سایبری موفق بود؛ ' + fmtNum(N) + ' هکر مدافع کد B از دست دادید.',
+              adminSummary: op.attackerFlag + ' ' + op.attackerName + ' با ' + fmtNum(N) + ' هکر (کد B) به ' + op.defenderFlag + ' ' + op.defenderName + ' حمله کرد → دفاع موفق (مدافع ' + fmtNum(Db) + ' هکر داشت).'
+            };
+          }else{
+            newDefense.codeB = 0;
+            const diff = N - Db;
+
+            let revealTier;
+            const resultExtra = {};
+
+            if(diff <= 10){
+              revealTier = 'item';
+              const picked = pickRandomOwnedItem(defenderAssets.military);
+              resultExtra.revealedAssets = picked
+                ? '<div class="intel-cat-title">یک واحد فاش‌شده</div><div class="intel-cat-rows"><span class="intel-item">' + picked.name + '<b>× ' + fmtNum(picked.qty) + '</b></span></div>'
+                : '<div class="intel-empty">دشمن دارایی نظامی قابل‌توجهی نداشت.</div>';
+            }else if(diff <= 100){
+              revealTier = 'category';
+              const cats = buildCategoryBreakdown(defenderAssets.military).filter(c => c.hasAny);
+              const picked = cats.length ? cats[Math.floor(Math.random() * cats.length)] : null;
+              resultExtra.revealedAssets = picked ? picked.html : '<div class="intel-empty">دشمن دارایی نظامی قابل‌توجهی نداشت.</div>';
+            }else if(diff <= 200){
+              revealTier = 'half_choice';
+              const nonEmpty = buildCategoryBreakdown(defenderAssets.military).filter(c => c.hasAny);
+              resultExtra.needsCategoryChoice = true;
+              resultExtra.choiceCount = Math.max(1, Math.ceil(nonEmpty.length / 2));
+              resultExtra.categoryOptions = nonEmpty.map(c => ({ catKey: c.catKey, label: c.label, html: c.html }));
+            }else{
+              revealTier = 'full';
+              const all = buildCategoryBreakdown(defenderAssets.military).filter(c => c.hasAny);
+              resultExtra.revealedAssets = all.length ? all.map(c => c.html).join('') : '<div class="intel-empty">دشمن دارایی نظامی قابل‌توجهی نداشت.</div>';
+            }
+
+            result = Object.assign({
+              success:true,
+              revealTier,
+              hackersRemaining: diff,
+              attackerMessage:'✅ نفوذ اطلاعاتی موفق — سطح افشا: ' + revealTierLabel(revealTier) + ' (' + fmtNum(diff) + ' هکر باقی‌مانده؛ هکرهای شما هم از بین رفتند).',
+              defenderMessage:'⚠️ نفوذ اطلاعاتی دشمن موفق بود و ' + fmtNum(Db) + ' هکر مدافع کد B را از دست دادید.',
+              adminSummary: op.attackerFlag + ' ' + op.attackerName + ' با ' + fmtNum(N) + ' هکر (کد B) به ' + op.defenderFlag + ' ' + op.defenderName + ' حمله کرد → نفوذ موفق، سطح افشا: ' + revealTierLabel(revealTier) + ' (' + fmtNum(diff) + ' هکر باقی‌مانده).'
+            }, resultExtra);
+          }
+        }
+
+        const lostFromPools = (oldDefense.codeA + oldDefense.codeB + oldDefense.codeC) - (newDefense.codeA + newDefense.codeB + newDefense.codeC);
+        const ownedDefenders = defenderAssets.military.cyber['هکر مدافع'] || 0;
+        defenderAssets.military.cyber['هکر مدافع'] = Math.max(0, ownedDefenders - lostFromPools);
+
+        const attackerUpdate = {};
+        if(attackerBudgetDelta !== 0) attackerUpdate.budget = Math.max(0, (attackerData.budget || 0) + attackerBudgetDelta);
+        if(attackerBtcDelta !== 0) attackerUpdate.btc = (attackerData.btc || 0) + attackerBtcDelta;
+        if(Object.keys(attackerUpdate).length) tx.update(attackerRef, attackerUpdate);
+
+        tx.update(defenderRef, {
+          cyberDefense: newDefense,
+          assets: defenderAssets,
+          budget: Math.max(0, (defenderData.budget || 0) + defenderBudgetDelta),
+          btc: Math.max(0, (defenderData.btc || 0) + defenderBtcDelta)
+        });
+        tx.update(db.collection('cyberOps').doc(opId), { status:'completed', result });
+
+        activityText = result.adminSummary;
+      });
+
+      logActivity('🖥️', activityText);
+      await handlePactsOnHostile(op.attackerId, [op.defenderId], opId);
+    }catch(err){
+      console.error(err);
+      alert('خطا در اجرای عملیات سایبری: ' + err.message);
+    }
+  }
+
+  /* ============ اطلاعات شناسایی (مختصات حمله موشکی) ============ */
+  function populateIntelCountrySelects(){
+    const toSel = document.getElementById('intelToSelect');
+    const targetSel = document.getElementById('intelTargetSelect');
+    if(!toSel || !targetSel) return;
+
+    const prevTo = toSel.value;
+    const prevTarget = targetSel.value;
+
+    const optionsHtml = allCountries.filter(c => !c.conquered).map(c => '<option value="' + c.id + '">' + c.flag + ' ' + c.name + breakerText(c) + '</option>').join('');
+    toSel.innerHTML = optionsHtml;
+
+    if(prevTo) toSel.value = prevTo;
+
+    refreshIntelTargetOptions();
+    if(prevTarget) targetSel.value = prevTarget;
+
+    populateIntelCities();
+  }
+
+  function refreshIntelTargetOptions(){
+    const toSel = document.getElementById('intelToSelect');
+    const targetSel = document.getElementById('intelTargetSelect');
+    if(!toSel || !targetSel) return;
+
+    const eligible = allCountries.filter(c => !c.conquered);
+    targetSel.innerHTML = eligible.map(c => '<option value="' + c.id + '">' + c.flag + ' ' + c.name + breakerText(c) + '</option>').join('');
+    populateIntelCities();
+  }
+
+  document.getElementById('intelToSelect').addEventListener('change', refreshIntelTargetOptions);
+
+  function populateIntelCities(){
+    const targetSel = document.getElementById('intelTargetSelect');
+    const citySel = document.getElementById('intelCitySelect');
+    if(!targetSel || !citySel) return;
+
+    const targetCountry = allCountries.find(c => c.id === targetSel.value);
+    citySel.innerHTML = '';
+    if(!targetCountry || !(targetCountry.cities || []).length){
+      citySel.innerHTML = '<option value="">— این کشور شهری ندارد —</option>';
+      populateIntelLocations();
+      return;
+    }
+
+    citySel.innerHTML = targetCountry.cities.map(city => '<option value="' + city.name + '">' + city.name + (city.owned ? '' : ' (از دست رفته)') + '</option>').join('');
+    populateIntelLocations();
+  }
+
+  function populateIntelLocations(){
+    const targetSel = document.getElementById('intelTargetSelect');
+    const citySel = document.getElementById('intelCitySelect');
+    const locSel = document.getElementById('intelLocationSelect');
+    if(!targetSel || !citySel || !locSel) return;
+
+    const targetCountry = allCountries.find(c => c.id === targetSel.value);
+    const cityName = citySel.value;
+    if(!targetCountry || !cityName){
+      locSel.innerHTML = '<option value="">— ابتدا شهر را انتخاب کنید —</option>';
+      return;
+    }
+
+    const city = (targetCountry.cities || []).find(c => c.name === cityName);
+    const cityInfra = (city && city.infra) || {};
+    const options = [];
+
+    infraGroups.forEach(group => {
+      group.items.forEach(item => {
+        if(cityInfra[item.name]) options.push(item.name);
+      });
+    });
+
+    const capitalCity = (CITY_DATA[targetCountry.name] || [])[0];
+    if(capitalCity && cityName === capitalCity && CAPITAL_PALACE[targetCountry.name]){
+      options.push(CAPITAL_PALACE[targetCountry.name]);
+    }
+
+    if(options.length === 0){
+      locSel.innerHTML = '<option value="">— هیچ مکان شناسایی‌شدنی در این شهر نیست —</option>';
+      return;
+    }
+
+    locSel.innerHTML = options.map(name => '<option value="' + name + '">' + name + '</option>').join('');
+  }
+
+  document.getElementById('intelTargetSelect').addEventListener('change', populateIntelCities);
+  document.getElementById('intelCitySelect').addEventListener('change', populateIntelLocations);
+
+  document.getElementById('intelGrantBtn').addEventListener('click', async () => {
+    const msg = document.getElementById('intelMsg');
+    const toId = document.getElementById('intelToSelect').value;
+    const targetId = document.getElementById('intelTargetSelect').value;
+    const cityName = document.getElementById('intelCitySelect').value;
+    const locationName = document.getElementById('intelLocationSelect').value;
+
+    if(!toId || !targetId){
+      msg.style.color = 'var(--red)'; msg.textContent = 'کشور دریافت‌کننده و کشور هدف را انتخاب کنید.'; return;
+    }
+    if(toId === targetId){
+      msg.style.color = 'var(--red)'; msg.textContent = 'کشور دریافت‌کننده و کشور هدف نمی‌توانند یکی باشند.'; return;
+    }
+    if(!cityName || !locationName){
+      msg.style.color = 'var(--red)'; msg.textContent = 'شهر و مکان دقیق را انتخاب کنید.'; return;
+    }
+
+    const toCountry = allCountries.find(c => c.id === toId);
+    const targetCountry = allCountries.find(c => c.id === targetId);
+    if(!toCountry || !targetCountry){
+      msg.style.color = 'var(--red)'; msg.textContent = 'خطا در یافتن کشورها.'; return;
+    }
+
+    try{
+      await db.collection('intel').add({
+        toId: toCountry.id, toName: toCountry.name, toFlag: toCountry.flag,
+        targetCountryId: targetCountry.id, targetCountryName: targetCountry.name, targetCountryFlag: targetCountry.flag,
+        cityName: cityName,
+        locationName: locationName,
+        validDay: currentGlobalDay,
+        createdAt: Date.now()
+      });
+      logActivity('🎯', 'مدیر بازی مختصات «' + locationName + '» در ' + cityName + ' (' + targetCountry.flag + ' ' + targetCountry.name + ') را در اختیار ' + toCountry.flag + ' ' + toCountry.name + ' گذاشت.');
+      msg.style.color = 'var(--green)';
+      msg.textContent = '✅ این مختصات از روز ' + currentGlobalDay + ' تا پایان روز ' + (currentGlobalDay + 1) + ' (۲ روز) برای ' + toCountry.name + ' معتبر است.';
+    }catch(err){
+      console.error(err);
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'خطا در ثبت اطلاعات شناسایی: ' + err.message;
+    }
+  });
+
+  let allIntel = [];
+  function subscribeIntel(){
+    db.collection('intel').orderBy('createdAt', 'desc').limit(200).onSnapshot(snap => {
+      allIntel = snap.docs.map(d => Object.assign({ id:d.id }, d.data()));
+      renderIntelList();
+    });
+  }
+
+  function renderIntelList(){
+    const box = document.getElementById('intelList');
+    if(!box) return;
+    if(allIntel.length === 0){
+      box.innerHTML = '<div class="empty-note">هنوز مختصاتی اعطا نشده است.</div>';
+      return;
+    }
+    box.innerHTML = allIntel.slice().sort((a, b) => b.createdAt - a.createdAt).map(i => {
+      const active = currentGlobalDay >= i.validDay && currentGlobalDay < i.validDay + 2;
+      return '<div class="req-card"><div class="req-head">' +
+        '<span class="req-country">' + i.toFlag + ' ' + i.toName + ' ⟵ 🎯 ' + i.locationName + '</span>' +
+        '<button class="small danger" data-del-intel="' + i.id + '">حذف</button>' +
+        '</div><div class="req-summary">' + i.cityName + '، ' + i.targetCountryFlag + ' ' + i.targetCountryName +
+        ' — معتبر از روز ' + i.validDay + ' تا پایان روز ' + (i.validDay + 1) + (active ? ' <span class="badge approved">هنوز فعال</span>' : ' <span class="badge rejected">منقضی‌شده</span>') +
+        '</div></div>';
+    }).join('');
+
+    box.querySelectorAll('[data-del-intel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        db.collection('intel').doc(btn.dataset.delIntel).delete().catch(err => console.error(err));
+      });
+    });
+  }
+
+  /* ============ اتفاقات اخیر (خلاصه‌ی دقیق همه‌ی رویدادها) ============ */
+  function subscribeActivityLog(){
+    db.collection('activityLog').orderBy('time', 'desc').limit(200).onSnapshot(snap => {
+      const events = snap.docs.map(d => d.data());
+      renderRecentEvents(events);
+    }, err => console.error('خطا در دریافت اتفاقات اخیر:', err));
+  }
+
+  function renderRecentEvents(events){
+    const box = document.getElementById('recentEventsList');
+    if(!box) return;
+
+    if(!events || events.length === 0){
+      box.innerHTML = '<div class="empty-note">هنوز هیچ اتفاقی ثبت نشده است.</div>';
+      return;
+    }
+
+    box.innerHTML = events.slice().sort((a, b) => b.time - a.time).slice(0, 100).map(e => {
+      const d = new Date(e.time);
+      const timeStr = String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' UTC';
+      return '<div class="event-row"><span class="event-icon">' + e.icon + '</span><span class="event-text">' + e.text + '</span><span class="event-time">' + timeStr + '</span></div>';
+    }).join('');
+  }
+
+  /* ============ اتفاقات در جریان ============ */
+  function subscribeEvents(){
+    db.collection('meta').doc('events').onSnapshot(snap => {
+      if(snap.exists && document.activeElement !== document.getElementById('eventsTextarea')){
+        document.getElementById('eventsTextarea').value = snap.data().text || '';
+      }
+    });
+  }
+  document.getElementById('eventsSaveBtn').addEventListener('click', async () => {
+    const text = document.getElementById('eventsTextarea').value;
+    const msg = document.getElementById('eventsMsg');
+    try{
+      await db.collection('meta').doc('events').set({ text }, { merge:true });
+      msg.style.color = 'var(--green)';
+      msg.textContent = '✅ ذخیره شد و برای همه بازیکنان نمایش داده می‌شود.';
+    }catch(err){
+      console.error(err);
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'خطا در ذخیره‌سازی.';
+    }
+  });
+
+  /* ============ جایزه بیانیه ============ */
+  const STATEMENT_CRITERIA = [
+    { n:1,  title:'محتوا', reward:1000000, desc:'حداقل ۴۰ کلمه، موضوع و موضع مشخص، مطابق وضعیت واقعی کشور و بازی' },
+    { n:2,  title:'نوشته‌ی خود بازیکن (نه هوش مصنوعی)', reward:1000000, desc:'متن کلیشه‌ای و بدون جزئیات بازی مشکوک است' },
+    { n:3,  title:'لحن کاملاً رسمی', reward:2000000, desc:'بدون ایموجی، محاوره و توهین؛ آغاز و پایان رسمی؛ لحن یکدست' },
+    { n:4,  title:'صدور از طرف نهاد رسمی', reward:2000000, desc:'نام نهاد + کشور + روز بازی + امضای مقام مسئول؛ نهاد با موضوع هم‌خوان باشد' },
+    { n:5,  title:'خلاقیت برای اولین بار', reward:3000000, solo:true, desc:'ابتکاری که تا امروز در بازی نبوده (پلکانی نیست؛ ثبت در تالار نوآوری‌ها)' },
+    { n:6,  title:'ساختار حرفه‌ای', reward:1000000, desc:'مقدمه + حداقل ۲ بند شماره‌دار + نتیجه‌گیری' },
+    { n:7,  title:'اشاره به رویداد واقعی بازی', reward:3000000, desc:'اشاره‌ی درست به رویداد ۲ تا ۳ روز اخیر' },
+    { n:8,  title:'به‌موقع بودن', reward:1000000, desc:'صدور در همان روز رویداد یا روز بعد، با ذکر روز رویداد' },
+    { n:9,  title:'موضع یا مطالبه‌ی مشخص و قابل‌سنجش', reward:3000000, desc:'مطالبه یا پیشنهاد دقیق (مثلاً عقب‌نشینی از X ظرف دو روز)' },
+    { n:10, title:'خطاب مستقیم و راه خروج', reward:2000000, desc:'خطاب به یک کشور مشخص + پیشنهاد جایگزین یا دعوت به مذاکره' },
+    { n:11, title:'ضمانت اجرا و پیامد', reward:2000000, desc:'پیامد عدم اجرا + مهلت مشخص' },
+    { n:12, title:'استناد به سابقه یا معاهده', reward:2000000, desc:'استناد درست و مرتبط به رویداد/توافق قبلی بازی یا سند واقعی' },
+    { n:13, title:'نام‌گذاری دکترین', reward:2000000, desc:'نام رسمی برای سیاست + تعریف در یک بند؛ نام تکراری نباشد' },
+    { n:14, title:'خطاب به سازمان ملل', reward:5000000, desc:'خطاب به مجمع عمومی/شورای امنیت + پیش‌نویس قطعنامه‌ی ۱ تا ۳ بندی (هر ۳ روز یک‌بار)' }
+  ];
+  const CREATIVITY_MIN_LADDER = 4; // معیار ۵ فقط وقتی حساب می‌شود که پلکان به آن رسیده باشد
+
+  let rewardLastPassed = 0;      // آخرین معیار پلکانی قبول‌شده (۰ = هیچ‌کدام)
+  let rewardCreativity = false;  // تیک جدای معیار ۵
+
+  function rewardCalc(){
+    const passed = [];
+    STATEMENT_CRITERIA.forEach(c => {
+      if(c.solo) return;
+      if(c.n <= rewardLastPassed) passed.push(c);
+    });
+    if(rewardCreativity && rewardLastPassed >= CREATIVITY_MIN_LADDER){
+      passed.push(STATEMENT_CRITERIA.find(c => c.solo));
+    }
+    passed.sort((x,y) => x.n - y.n);
+    const total = passed.reduce((s,c) => s + c.reward, 0);
+    return { passed, total };
+  }
+
+  function renderRewardCriteria(){
+    const box = document.getElementById('rewardCriteriaList');
+    if(!box) return;
+    const creativityAllowed = rewardLastPassed >= CREATIVITY_MIN_LADDER;
+    if(!creativityAllowed) rewardCreativity = false;
+
+    box.innerHTML = STATEMENT_CRITERIA.map(c => {
+      if(c.solo){
+        return '<div class="rw-item solo ' + (rewardCreativity ? 'on' : '') + (creativityAllowed ? '' : ' disabled') + '" data-solo="1">' +
+          '<span class="rw-num">' + c.n + '</span>' +
+          '<div class="rw-body"><div class="rw-title">' + c.title + ' <span class="rw-desc">(تیک جدا)</span></div><div class="rw-desc">' + c.desc + '</div></div>' +
+          '<span class="rw-amt">+' + fmtNum(c.reward) + '</span>' +
+          '<input type="checkbox" class="rw-check" ' + (rewardCreativity ? 'checked ' : '') + (creativityAllowed ? '' : 'disabled') + ' tabindex="-1">' +
+        '</div>';
+      }
+      const on = c.n <= rewardLastPassed;
+      return '<div class="rw-item ' + (on ? 'on' : '') + '" data-n="' + c.n + '">' +
+        '<span class="rw-num">' + c.n + '</span>' +
+        '<div class="rw-body"><div class="rw-title">' + c.title + '</div><div class="rw-desc">' + c.desc + '</div></div>' +
+        '<span class="rw-amt">+' + fmtNum(c.reward) + '</span>' +
+      '</div>';
+    }).join('');
+
+    box.querySelectorAll('.rw-item[data-n]').forEach(el => {
+      el.addEventListener('click', () => {
+        const n = Number(el.dataset.n);
+        // کلیک دوباره روی آخرین معیار انتخاب‌شده، آن را برمی‌دارد
+        rewardLastPassed = (rewardLastPassed === n) ? n - 1 : n;
+        renderRewardCriteria();
+      });
+    });
+    const solo = box.querySelector('.rw-item[data-solo]');
+    if(solo){
+      solo.addEventListener('click', () => {
+        if(rewardLastPassed < CREATIVITY_MIN_LADDER) return;
+        rewardCreativity = !rewardCreativity;
+        renderRewardCriteria();
+      });
+    }
+    updateRewardSummary();
+  }
+
+  function updateRewardSummary(){
+    const box = document.getElementById('rewardSummary');
+    const payBtn = document.getElementById('rewardPayBtn');
+    if(!box || !payBtn) return;
+
+    const sel = document.getElementById('rewardCountrySelect');
+    const country = allCountries.find(c => c.id === (sel && sel.value));
+    const { passed, total } = rewardCalc();
+
+    let html;
+    if(passed.length === 0){
+      html = '<span style="color:var(--text-dim);">هنوز معیاری انتخاب نشده است.</span>';
+    }else{
+      html = 'معیارهای قبول‌شده: <b>' + passed.map(c => c.n).join('، ') + '</b><br>' +
+        'جایزه‌ی محاسبه‌شده: <span class="rw-total">🪙 ' + fmtNum(total) + '</span>';
+      if(country){
+        html += '<br><span style="color:var(--text-dim);">بودجه‌ی فعلی ' + escH(country.name) + ': ' + fmtNum(country.budget || 0) +
+          ' ← پس از واریز: ' + fmtNum((country.budget || 0) + total) + '</span>';
+      }
+    }
+    box.innerHTML = html;
+    payBtn.disabled = !(country && total > 0);
+  }
+
+  function populateRewardCountrySelect(){
+    const sel = document.getElementById('rewardCountrySelect');
+    if(!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = allCountries.filter(c => !c.conquered).map(c => '<option value="' + c.id + '">' + c.flag + ' ' + escH(c.name) + breakerText(c) + '</option>').join('');
+    if(prev && allCountries.some(c => c.id === prev && !c.conquered)) sel.value = prev;
+    updateRewardSummary();
+  }
+
+  function resetRewardSelection(){
+    rewardLastPassed = 0;
+    rewardCreativity = false;
+    renderRewardCriteria();
+  }
+
+  document.getElementById('rewardCountrySelect').addEventListener('change', updateRewardSummary);
+  document.getElementById('rewardResetBtn').addEventListener('click', () => {
+    document.getElementById('rewardMsg').textContent = '';
+    resetRewardSelection();
+  });
+
+  document.getElementById('rewardPayBtn').addEventListener('click', async () => {
+    const msg = document.getElementById('rewardMsg');
+    const payBtn = document.getElementById('rewardPayBtn');
+    const countryId = document.getElementById('rewardCountrySelect').value;
+    const country = allCountries.find(c => c.id === countryId);
+    const { passed, total } = rewardCalc();
+
+    if(!country || country.conquered){
+      msg.style.color = 'var(--red)'; msg.textContent = 'کشور معتبر انتخاب کنید.'; return;
+    }
+    if(total <= 0){
+      msg.style.color = 'var(--red)'; msg.textContent = 'ابتدا معیارهای قبول‌شده را مشخص کنید.'; return;
+    }
+    if(!confirm('مبلغ ' + fmtNum(total) + ' سکه (معیارهای ' + passed.map(c => c.n).join('، ') + ') به بودجه‌ی «' + country.name + '» واریز می‌شود. ادامه می‌دهید؟')) return;
+
+    payBtn.disabled = true;
+    try{
+      await db.collection('countries').doc(country.id).update({
+        budget: firebase.firestore.FieldValue.increment(total)
+      });
+      logActivity('📜', 'جایزه بیانیه: ' + total.toLocaleString('en-US') + ' سکه (معیارهای ' + passed.map(c => c.n).join('، ') + ') به ' + country.flag + ' ' + country.name + ' واریز شد.');
+      msg.style.color = 'var(--green)';
+      msg.textContent = '✅ ' + fmtNum(total) + ' سکه به ' + country.name + ' واریز شد.';
+      resetRewardSelection();
+    }catch(err){
+      console.error(err);
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'خطا در واریز جایزه. دوباره تلاش کنید.';
+      payBtn.disabled = false;
+    }
+  });
+
+  /* ============ کشورها ============ */
+  let allCountries = [];
+  renderRewardCriteria(); // بعد از تعریف allCountries
+
+  function subscribeCountries(){
+    db.collection('countries').onSnapshot(snap => {
+      allCountries = snap.docs.map(d => Object.assign({ id:d.id }, d.data()));
+      renderCountries();
+      if(typeof allTrades !== 'undefined' && document.getElementById('tradesList')) renderTrades();
+      populateIntelCountrySelects();
+      populateRewardCountrySelect();
+      renderForcesView();
+    });
+  }
+
+  function renderCountries(){
+    const box = document.getElementById('countriesList');
+    if(allCountries.length === 0){
+      box.innerHTML = '<div class="empty-note">هنوز کشوری ساخته نشده است.</div>';
+      return;
+    }
+    box.innerHTML = allCountries.map(c => {
+      const conqueredBadge = c.conquered ? '<span class="badge rejected">🏳️ تصرف‌شده توسط ' + (c.conqueredByFlag||'') + ' ' + (c.conqueredByName||'') + '</span>' : '';
+      const disabledBadge = c.accessDisabled ? '<span class="badge rejected">🔒 دسترسی غیرفعال</span>' : '';
+      return '<div class="country-card">' +
+        '<div class="country-card-head">' +
+          '<span class="flag">' + c.flag + '</span>' +
+          '<span class="name">' + c.name + (c.commander ? ' — ' + c.commander : '') + adminBreakerBadge(c) + '</span>' +
+          '<span class="code mono">' + c.code + '</span>' +
+        '</div>' +
+        (conqueredBadge ? '<div style="margin-top:6px;">' + conqueredBadge + '</div>' : '') +
+        (disabledBadge ? '<div style="margin-top:6px;">' + disabledBadge + '</div>' : '') +
+        '<div class="country-mini-stats">' +
+          '<span>🪙 ' + fmtNum(c.budget) + '</span>' +
+          '<span>🛢️ ' + fmtNum(c.oil) + '</span>' +
+          '<span>🔬 سطح ' + c.researchLevel + '</span>' +
+        '</div>' +
+        '<button class="small" data-manage="' + c.id + '" style="margin-top:10px;">مدیریت این کشور</button>' +
+        '<div class="country-detail" id="detail-' + c.id + '"></div>' +
+      '</div>';
+    }).join('');
+
+    box.querySelectorAll('[data-manage]').forEach(btn => {
+      btn.addEventListener('click', () => toggleCountryDetail(btn.dataset.manage));
+    });
+  }
+
+  function toggleCountryDetail(id){
+    const detail = document.getElementById('detail-' + id);
+    const isOpen = detail.classList.contains('open');
+    document.querySelectorAll('.country-detail.open').forEach(d => { d.classList.remove('open'); d.innerHTML=''; });
+    if(isOpen) return;
+    detail.classList.add('open');
+    detail.innerHTML = buildCountryDetailHtml(id);
+    wireCountryDetail(id);
+  }
+
+  function buildCountryDetailHtml(id){
+    const c = allCountries.find(x => x.id === id);
+    const military = c.assets.military || {};
+
+    let html = '<div class="grid2">' +
+      '<div class="field"><label>بودجه (سکه)</label><input type="number" id="edit-budget-' + id + '" value="' + c.budget + '"></div>' +
+      '<div class="field"><label>نفت (بشکه)</label><input type="number" id="edit-oil-' + id + '" value="' + c.oil + '"></div>' +
+      '<div class="field"><label>سطح علمی</label><input type="number" id="edit-research-' + id + '" value="' + c.researchLevel + '" min="1" max="3"></div>' +
+    '</div>' +
+    '<button class="primary small" data-save-basic="' + id + '">ذخیره بودجه / نفت / سطح علمی</button>' +
+    '<div class="msg" id="basicMsg-' + id + '"></div>';
+
+    html += '<div class="asset-group-title">🏦 وضعیت وام (بانک جهانی)</div>';
+    if(c.loans && c.loans.active){
+      const loan = c.loans.active;
+      const overdue = loan.installments.some(i => !i.paid && i.dueDay <= currentGlobalDay);
+      const remaining = loan.installments.filter(i => !i.paid).length;
+      html += '<p style="color:' + (overdue ? 'var(--red)' : 'var(--text-dim)') + '; font-size:12.5px; margin:0 0 8px; line-height:1.9;">' +
+        (overdue ? '🔴 قسط معوق دارد — فروشگاه و تجارت برایش مسدود است.<br>' : '') +
+        'وام سطح ' + loan.tier + ' — مانده: ' + remaining + ' از ' + loan.installments.length + ' قسط<br>' +
+        loan.installments.map((i, idx) =>
+          'قسط ' + (idx+1) + ': 🪙 ' + fmtNum(i.amount) + ' — سررسید روز ' + i.dueDay + ' — ' + (i.paid ? '✅ پرداخت‌شده' : (i.dueDay <= currentGlobalDay ? '🔴 معوق' : '⏳ سررسید نشده'))
+        ).join('<br>') +
+      '</p>';
+    }else{
+      html += '<p style="color:var(--text-dim); font-size:12.5px; margin:0 0 8px;">در حال حاضر وام فعالی ندارد. ' +
+        'وام‌های دریافت‌شده تاکنون: ' + ((c.loans && c.loans.takenTiers && c.loans.takenTiers.length) ? c.loans.takenTiers.join('، ') : 'هیچ‌کدام') + '</p>';
+    }
+
+    const isDisabled = !!c.accessDisabled;
+    html += '<div class="asset-group-title">🔒 دسترسی کشور</div>' +
+      '<p style="color:var(--text-dim); font-size:12px; margin:0 0 8px;">' +
+        (isDisabled
+          ? 'دسترسی این کشور در حال حاضر غیرفعال است. کشور، دارایی‌ها، شهرها و درآمدش دست‌نخورده باقی می‌مانند، اما هیچ‌کس (حتی با کد درست) نمی‌تواند وارد پنل آن شود.'
+          : 'دسترسی این کشور فعال است و صاحب آن می‌تواند با کد دسترسی وارد شود.') +
+      '</p>' +
+      '<button class="' + (isDisabled ? 'primary' : 'danger') + ' small" data-toggle-access="' + id + '">' +
+        (isDisabled ? '🔓 فعال‌سازی دوباره دسترسی' : '🔒 غیرفعال‌سازی دسترسی این کشور') +
+      '</button>' +
+      '<div class="msg" id="accessMsg-' + id + '"></div>';
+
+    const cd = Object.assign({ codeA:0, codeB:0, codeC:0 }, c.cyberDefense || {});
+    html += '<div class="asset-group-title">🖥️ تخصیص دفاع سایبری (فقط نمایشی)</div>' +
+      '<p style="color:var(--text-dim); font-size:12px; margin:0;">مدافع کد A: ' + fmtNum(cd.codeA) + ' — مدافع کد B: ' + fmtNum(cd.codeB) + ' — مدافع کد C: ' + fmtNum(cd.codeC) + '</p>';
+
+    html += '<div class="asset-group-title">🪖 دارایی‌های نظامی</div>';
+    Object.keys(shopData).forEach(catKey => {
+      html += '<div style="font-size:12px;color:var(--amber);margin-top:8px;">' + shopData[catKey].label + '</div>';
+      shopData[catKey].items.forEach(item => {
+        const qty = (military[catKey] && military[catKey][item.name]) || 0;
+        const inputId = 'asset-' + id + '-' + catKey + '-' + encodeURIComponent(item.name);
+        html += '<div class="asset-row"><span class="aname">' + item.name + '</span><input type="number" min="0" id="' + inputId + '" value="' + qty + '"></div>';
+      });
+    });
+
+    html += '<button class="primary small" data-save-assets="' + id + '" style="margin-top:14px;">ذخیره دارایی‌های نظامی</button>' +
+      '<div class="msg" id="assetsMsg-' + id + '"></div>';
+
+    html += '<div class="asset-group-title">🏙️ شهرها و زیرساخت هر شهر</div>' +
+      '<p style="color:var(--text-dim);font-size:11.5px;margin:0 0 10px;">هر تیک یعنی آن نوع زیرساخت در همان شهر ساخته شده (حداکثر یکی از هر نوع در هر شهر). با انتقال شهر، زیرساخت‌های تیک‌خورده‌اش هم همراهش منتقل می‌شود.<br>⚠️ <strong style="color:var(--red);">اگر شهر پایتخت (👑) منتقل شود، فارغ از تعداد شهرهای باقی‌مانده، کل کشور فتح می‌شود</strong> — یعنی تمام شهرهای دیگرش، بودجه، نفت و دارایی نظامی‌اش هم خودکار به کشور مقصد منتقل می‌شود.</p>';
+
+    (c.cities || []).forEach((city, idx) => {
+      const cityInfra = city.infra || {};
+      const capitalName = (CITY_DATA[c.name] || [])[0];
+      const isCapitalCity = capitalName && city.name === capitalName;
+      html += '<div style="border:1px solid ' + (isCapitalCity ? 'var(--red-dim)' : 'var(--panel-border)') + '; border-radius:2px; padding:10px 12px; margin-bottom:10px;">';
+      html += '<div class="city-row" style="border-bottom:none; padding-bottom:6px;">' +
+        '<span class="cname" style="font-weight:700;">' + city.name + (isCapitalCity ? ' <span style="color:var(--red);">👑 پایتخت</span>' : '') + ' — ' + (city.owned?'تحت کنترل':'از دست رفته') + '</span>' +
+        '<select id="citytarget-' + id + '-' + idx + '">' +
+          allCountries.filter(x => x.id !== id && !x.conquered).map(x => '<option value="' + x.id + '">' + x.flag + ' ' + x.name + '</option>').join('') +
+        '</select>' +
+        '<button class="small' + (isCapitalCity ? ' danger' : '') + '" data-transfer-city="' + id + '" data-city-idx="' + idx + '">' +
+          (isCapitalCity ? '⚠️ انتقال پایتخت (فتح کامل کشور)' : 'انتقال (با زیرساخت‌ها)') +
+        '</button>' +
+      '</div>';
+
+      html += '<div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:4px;">';
+      infraGroups.forEach(group => {
+        group.items.forEach(item => {
+          const checked = cityInfra[item.name] ? 'checked' : '';
+          const cbId = 'cityinfra-' + id + '-' + idx + '-' + encodeURIComponent(item.name);
+          html += '<label style="font-size:11.5px; display:flex; align-items:center; gap:4px; color:var(--text-dim);">' +
+            '<input type="checkbox" id="' + cbId + '" ' + checked + '> ' + item.name + '</label>';
+        });
+      });
+      html += '</div></div>';
+    });
+
+    html += '<button class="primary small" data-save-cities-infra="' + id + '">ذخیره زیرساخت شهرها</button>' +
+      '<div class="msg" id="citiesInfraMsg-' + id + '"></div>';
+
+    return html;
+  }
+
+  function wireCountryDetail(id){
+    const saveBtn = document.querySelector('[data-save-basic="' + id + '"]');
+    if(saveBtn){
+      saveBtn.addEventListener('click', async () => {
+        const budget = Number(document.getElementById('edit-budget-' + id).value) || 0;
+        const oil = Number(document.getElementById('edit-oil-' + id).value) || 0;
+        const researchLevel = Number(document.getElementById('edit-research-' + id).value) || 1;
+        const msg = document.getElementById('basicMsg-' + id);
+        try{
+          await db.collection('countries').doc(id).update({ budget, oil, researchLevel });
+          msg.style.color = 'var(--green)';
+          msg.textContent = '✅ ذخیره شد.';
+        }catch(err){
+          console.error(err);
+          msg.style.color = 'var(--red)';
+          msg.textContent = 'خطا در ذخیره‌سازی.';
+        }
+      });
+    }
+
+    const toggleAccessBtn = document.querySelector('[data-toggle-access="' + id + '"]');
+    if(toggleAccessBtn){
+      toggleAccessBtn.addEventListener('click', async () => {
+        const c = allCountries.find(x => x.id === id);
+        const newState = !c.accessDisabled;
+        const msg = document.getElementById('accessMsg-' + id);
+        try{
+          await db.collection('countries').doc(id).update({ accessDisabled: newState });
+          msg.style.color = 'var(--green)';
+          msg.textContent = newState ? '✅ دسترسی این کشور غیرفعال شد.' : '✅ دسترسی این کشور دوباره فعال شد.';
+        }catch(err){
+          console.error(err);
+          msg.style.color = 'var(--red)';
+          msg.textContent = 'خطا در تغییر وضعیت دسترسی.';
+        }
+      });
+    }
+
+    const saveAssetsBtn = document.querySelector('[data-save-assets="' + id + '"]');
+    if(saveAssetsBtn){
+      saveAssetsBtn.addEventListener('click', async () => {
+        const military = {};
+        Object.keys(shopData).forEach(catKey => {
+          military[catKey] = {};
+          shopData[catKey].items.forEach(item => {
+            const inputId = 'asset-' + id + '-' + catKey + '-' + encodeURIComponent(item.name);
+            const el = document.getElementById(inputId);
+            military[catKey][item.name] = Math.max(0, Number(el.value) || 0);
+          });
+        });
+
+        const msg = document.getElementById('assetsMsg-' + id);
+        try{
+          const c = allCountries.find(x => x.id === id);
+          const infra = (c.assets && c.assets.infra) || {};
+          await db.collection('countries').doc(id).update({ assets: { military, infra } });
+          msg.style.color = 'var(--green)';
+          msg.textContent = '✅ دارایی‌های نظامی به‌روزرسانی شد.';
+        }catch(err){
+          console.error(err);
+          msg.style.color = 'var(--red)';
+          msg.textContent = 'خطا در ذخیره‌سازی دارایی‌ها.';
+        }
+      });
+    }
+
+    const saveCitiesInfraBtn = document.querySelector('[data-save-cities-infra="' + id + '"]');
+    if(saveCitiesInfraBtn){
+      saveCitiesInfraBtn.addEventListener('click', async () => {
+        const c = allCountries.find(x => x.id === id);
+        const msg = document.getElementById('citiesInfraMsg-' + id);
+        try{
+          const newCities = (c.cities || []).map((city, idx) => {
+            const infra = {};
+            infraGroups.forEach(group => {
+              group.items.forEach(item => {
+                const cbId = 'cityinfra-' + id + '-' + idx + '-' + encodeURIComponent(item.name);
+                const cb = document.getElementById(cbId);
+                if(cb && cb.checked) infra[item.name] = true;
+              });
+            });
+            return Object.assign({}, city, { infra });
+          });
+          await db.collection('countries').doc(id).update({ cities: newCities });
+          msg.style.color = 'var(--green)';
+          msg.textContent = '✅ زیرساخت شهرها ذخیره شد.';
+        }catch(err){
+          console.error(err);
+          msg.style.color = 'var(--red)';
+          msg.textContent = 'خطا در ذخیره‌سازی.';
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-transfer-city="' + id + '"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const cityIdx = Number(btn.dataset.cityIdx);
+        const targetSel = document.getElementById('citytarget-' + id + '-' + cityIdx);
+        const targetId = targetSel.value;
+        try{
+          let conquered = false;
+          let loserName = '', loserFlag = '', winnerName = '';
+
+          await db.runTransaction(async (tx) => {
+            const fromRef = db.collection('countries').doc(id);
+            const toRef = db.collection('countries').doc(targetId);
+            const fromSnap = await tx.get(fromRef);
+            const toSnap = await tx.get(toRef);
+            if(!fromSnap.exists || !toSnap.exists) throw new Error('کشور مبدأ یا مقصد یافت نشد.');
+
+            const fromData = fromSnap.data();
+            const toData = toSnap.data();
+            const fromCities = fromData.cities || [];
+            const city = fromCities[cityIdx];
+            if(!city) throw new Error('این شهر یافت نشد.');
+
+            const capitalName = (CITY_DATA[fromData.name] || [])[0];
+            const isCapital = capitalName && city.name === capitalName;
+
+            if(isCapital){
+              // تصرف کامل: پایتخت منتقل شد، پس صرف‌نظر از تعداد شهرهای باقی‌مانده،
+              // تمام شهرها، بودجه، نفت و دارایی نظامی کشور مبدأ به مقصد منتقل می‌شود.
+              conquered = true;
+              loserName = fromData.name; loserFlag = fromData.flag;
+              winnerName = toData.name;
+
+              const allTransferredCities = fromCities.map(c => Object.assign({}, c, { owned:true }));
+              const newToCities = (toData.cities || []).concat(allTransferredCities);
+
+              const fromAssets = fromData.assets || { military:{}, infra:{} };
+              const fromMilitary = fromAssets.military || {};
+              const toAssets = toData.assets || { military:{}, infra:{} };
+              if(!toAssets.military) toAssets.military = {};
+
+              Object.keys(fromMilitary).forEach(catKey => {
+                if(!toAssets.military[catKey]) toAssets.military[catKey] = {};
+                Object.keys(fromMilitary[catKey] || {}).forEach(name => {
+                  const qty = fromMilitary[catKey][name] || 0;
+                  if(qty > 0){
+                    toAssets.military[catKey][name] = (toAssets.military[catKey][name] || 0) + qty;
+                  }
+                });
+              });
+
+              tx.update(toRef, {
+                cities: newToCities,
+                budget: (toData.budget || 0) + (fromData.budget || 0),
+                oil: (toData.oil || 0) + (fromData.oil || 0),
+                btc: (toData.btc || 0) + (fromData.btc || 0),
+                assets: toAssets
+              });
+
+              tx.update(fromRef, {
+                cities: [],
+                budget: 0,
+                oil: 0,
+                btc: 0,
+                assets: { military:{}, infra:{} },
+                conquered: true,
+                conqueredByName: toData.name,
+                conqueredByFlag: toData.flag,
+                conqueredAt: Date.now()
+              });
+            }else{
+              const newFromCities = fromCities.filter((c, i) => i !== cityIdx);
+              const transferredCity = Object.assign({}, city, { owned:true });
+              const newToCities = (toData.cities || []).concat([transferredCity]);
+              tx.update(fromRef, { cities: newFromCities });
+              tx.update(toRef, { cities: newToCities });
+            }
+          });
+
+          if(conquered){
+            logActivity('🏳️', winnerName + ' با تصرف پایتخت، کشور ' + loserFlag + ' ' + loserName + ' را به‌طور کامل فتح کرد و همه‌ی شهرها و دارایی‌هایش را به دست آورد!');
+            alert('🏳️ ' + loserName + ' با از دست دادن پایتخت به‌طور کامل تصرف شد. تمام شهرها، پول، نفت و نیروی باقی‌مانده‌اش به ' + winnerName + ' منتقل شد و پنل بازی‌اش برای همیشه بسته شد.');
+          }
+        }catch(err){
+          console.error(err);
+          alert('خطا در انتقال شهر: ' + err.message);
+        }
+      });
+    });
+  }
+</script>
+</body>
+</html>
